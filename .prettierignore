@@ -1,0 +1,11 @@
+node_modules
+.next
+.next-test
+.runtime
+storage
+public
+coverage
+playwright-report
+test-results
+package-lock.json
+prisma/migrations

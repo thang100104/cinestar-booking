@@ -1,0 +1,38 @@
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: cinestar
+      MYSQL_USER: cinestar
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD}
+      TZ: Asia/Ho_Chi_Minh
+    ports:
+      - '127.0.0.1:3308:3306'
+    volumes:
+      - cinestar_mysql:/var/lib/mysql
+    healthcheck:
+      test: ['CMD-SHELL', 'mysqladmin ping -h localhost -p$$MYSQL_ROOT_PASSWORD --silent']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  app:
+    profiles: ['app']
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: mysql://cinestar:${DB_PASSWORD}@db:3306/cinestar
+      NODE_ENV: production
+    ports:
+      - '127.0.0.1:2006:2006'
+    volumes:
+      - uploads:/app/storage/uploads
+      - receipts:/app/storage/receipts
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  cinestar_mysql:
+  uploads:
+  receipts:

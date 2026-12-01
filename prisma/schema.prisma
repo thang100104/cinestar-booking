@@ -1,0 +1,709 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum RoleCode {
+  CUSTOMER
+  STAFF
+  ADMIN
+}
+
+enum MovieStatus {
+  NOW_SHOWING
+  COMING_SOON
+  SPECIAL
+  ARCHIVED
+}
+
+enum SeatStatus {
+  AVAILABLE
+  HELD
+  BOOKED
+  DISABLED
+}
+
+enum HoldStatus {
+  ACTIVE
+  CONSUMED
+  EXPIRED
+  RELEASED
+}
+
+enum BookingStatus {
+  PENDING
+  PAID
+  CANCELLED
+  EXPIRED
+  REFUND_PENDING
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  EXPIRED
+  REFUND_PENDING
+  REFUNDED
+}
+
+enum TicketStatus {
+  VALID
+  USED
+  CANCELLED
+}
+
+enum PromotionType {
+  PERCENT
+  FIXED
+}
+
+model Role {
+  code        RoleCode         @id
+  name        String
+  users       User[]
+  permissions RolePermission[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@map("roles")
+}
+
+model Permission {
+  id        String           @id @default(cuid())
+  code      String           @unique
+  name      String
+  roles     RolePermission[]
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleCode     RoleCode
+  permissionId String
+  role         Role       @relation(fields: [roleCode], references: [code])
+  permission   Permission @relation(fields: [permissionId], references: [id])
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@id([roleCode, permissionId])
+  @@map("role_permissions")
+}
+
+model User {
+  id              String               @id @default(cuid())
+  email           String               @unique
+  name            String
+  passwordHash    String
+  phone           String?
+  avatar          String?
+  role            RoleCode             @default(CUSTOMER)
+  roleRecord      Role                 @relation(fields: [role], references: [code])
+  points          Int                  @default(0)
+  active          Boolean              @default(true)
+  deletedAt       DateTime?
+  accounts        Account[]
+  sessions        Session[]
+  staff           CinemaStaff[]
+  holds           SeatHold[]
+  bookings        Booking[]
+  reviews         Review[]
+  favorites       Favorite[]
+  notifications   Notification[]
+  loyalty         LoyaltyTransaction[]
+  promotionUsages PromotionUsage[]
+  auditLogs       AuditLog[]
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+
+  @@index([role, active])
+  @@map("users")
+}
+
+model Account {
+  id                String   @id @default(cuid())
+  userId            String
+  provider          String
+  providerAccountId String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model Movie {
+  id           String          @id @default(cuid())
+  slug         String          @unique
+  title        String
+  englishTitle String
+  description  String          @db.Text
+  poster       String
+  backdrop     String
+  trailer      String?
+  duration     Int
+  ageRating    String          @default("T13")
+  country      String          @default("Việt Nam")
+  releaseDate  DateTime
+  status       MovieStatus     @default(NOW_SHOWING)
+  featured     Boolean         @default(false)
+  deletedAt    DateTime?
+  genres       MovieGenre[]
+  actors       MovieActor[]
+  directors    MovieDirector[]
+  showtimes    Showtime[]
+  reviews      Review[]
+  favorites    Favorite[]
+  banners      Banner[]
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  @@index([status, releaseDate])
+  @@map("movies")
+}
+
+model Genre {
+  id        String       @id @default(cuid())
+  name      String       @unique
+  movies    MovieGenre[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@map("genres")
+}
+
+model MovieGenre {
+  movieId   String
+  genreId   String
+  movie     Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  genre     Genre    @relation(fields: [genreId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@id([movieId, genreId])
+  @@map("movie_genres")
+}
+
+model Actor {
+  id        String       @id @default(cuid())
+  name      String
+  bio       String?      @db.Text
+  movies    MovieActor[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@map("actors")
+}
+
+model Director {
+  id        String          @id @default(cuid())
+  name      String
+  bio       String?         @db.Text
+  movies    MovieDirector[]
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@map("directors")
+}
+
+model MovieActor {
+  movieId   String
+  actorId   String
+  movie     Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  actor     Actor    @relation(fields: [actorId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@id([movieId, actorId])
+  @@map("movie_actors")
+}
+
+model MovieDirector {
+  movieId    String
+  directorId String
+  movie      Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  director   Director @relation(fields: [directorId], references: [id])
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@id([movieId, directorId])
+  @@map("movie_directors")
+}
+
+model Cinema {
+  id        String        @id @default(cuid())
+  name      String
+  city      String
+  address   String
+  image     String?
+  active    Boolean       @default(true)
+  deletedAt DateTime?
+  rooms     Room[]
+  staff     CinemaStaff[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([city, active])
+  @@map("cinemas")
+}
+
+model CinemaStaff {
+  cinemaId  String
+  userId    String
+  cinema    Cinema   @relation(fields: [cinemaId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@id([cinemaId, userId])
+  @@map("cinema_staff")
+}
+
+model Room {
+  id              String     @id @default(cuid())
+  cinemaId        String
+  name            String
+  format          String     @default("2D Dolby Atmos")
+  cleaningMinutes Int        @default(20)
+  active          Boolean    @default(true)
+  cinema          Cinema     @relation(fields: [cinemaId], references: [id])
+  seats           Seat[]
+  showtimes       Showtime[]
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  @@unique([cinemaId, name])
+  @@map("rooms")
+}
+
+model SeatType {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  surcharge Int      @default(0)
+  seats     Seat[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("seat_types")
+}
+
+model Seat {
+  id           String         @id @default(cuid())
+  roomId       String
+  seatTypeId   String
+  row          String
+  number       Int
+  active       Boolean        @default(true)
+  room         Room           @relation(fields: [roomId], references: [id])
+  seatType     SeatType       @relation(fields: [seatTypeId], references: [id])
+  inventory    ShowtimeSeat[]
+  bookingItems BookingItem[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@unique([roomId, row, number])
+  @@map("seats")
+}
+
+model Showtime {
+  id        String         @id @default(cuid())
+  movieId   String
+  roomId    String
+  startsAt  DateTime
+  endsAt    DateTime
+  basePrice Int
+  active    Boolean        @default(true)
+  movie     Movie          @relation(fields: [movieId], references: [id])
+  room      Room           @relation(fields: [roomId], references: [id])
+  seats     ShowtimeSeat[]
+  holds     SeatHold[]
+  bookings  Booking[]
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@index([roomId, startsAt, endsAt])
+  @@index([movieId, startsAt])
+  @@map("showtimes")
+}
+
+model ShowtimeSeat {
+  id         String     @id @default(cuid())
+  showtimeId String
+  seatId     String
+  status     SeatStatus @default(AVAILABLE)
+  holdId     String?
+  bookingId  String?
+  expiresAt  DateTime?
+  showtime   Showtime   @relation(fields: [showtimeId], references: [id])
+  seat       Seat       @relation(fields: [seatId], references: [id])
+  hold       SeatHold?  @relation(fields: [holdId], references: [id])
+  booking    Booking?   @relation(fields: [bookingId], references: [id])
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  @@unique([showtimeId, seatId])
+  @@index([status, expiresAt])
+  @@map("showtime_seats")
+}
+
+model TicketPrice {
+  id        String   @id @default(cuid())
+  name      String
+  amount    Int
+  dayOfWeek Int?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("ticket_prices")
+}
+
+model SeatHold {
+  id         String         @id @default(cuid())
+  userId     String
+  showtimeId String
+  expiresAt  DateTime
+  status     HoldStatus     @default(ACTIVE)
+  user       User           @relation(fields: [userId], references: [id])
+  showtime   Showtime       @relation(fields: [showtimeId], references: [id])
+  seats      ShowtimeSeat[]
+  bookings   Booking[]
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  @@index([showtimeId, status, expiresAt])
+  @@map("seat_holds")
+}
+
+model Booking {
+  id             String               @id @default(cuid())
+  code           String               @unique
+  userId         String
+  showtimeId     String
+  holdId         String
+  status         BookingStatus        @default(PENDING)
+  subtotal       Int
+  discount       Int                  @default(0)
+  total          Int
+  promotionId    String?
+  expiresAt      DateTime
+  user           User                 @relation(fields: [userId], references: [id])
+  showtime       Showtime             @relation(fields: [showtimeId], references: [id])
+  hold           SeatHold             @relation(fields: [holdId], references: [id])
+  promotion      Promotion?           @relation(fields: [promotionId], references: [id])
+  inventory      ShowtimeSeat[]
+  items          BookingItem[]
+  combos         BookingCombo[]
+  payments       Payment[]
+  ticket         Ticket?
+  promotionUsage PromotionUsage?
+  loyalty        LoyaltyTransaction[]
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  @@index([userId, status, createdAt])
+  @@map("bookings")
+}
+
+model BookingItem {
+  id        String   @id @default(cuid())
+  bookingId String
+  seatId    String
+  price     Int
+  booking   Booking  @relation(fields: [bookingId], references: [id])
+  seat      Seat     @relation(fields: [seatId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([bookingId, seatId])
+  @@map("booking_items")
+}
+
+model Ticket {
+  id          String       @id @default(cuid())
+  code        String       @unique
+  bookingId   String       @unique
+  status      TicketStatus @default(VALID)
+  checkedInAt DateTime?
+  checkedInBy String?
+  booking     Booking      @relation(fields: [bookingId], references: [id])
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@map("tickets")
+}
+
+model Payment {
+  id                String           @id @default(cuid())
+  transactionId     String           @unique
+  bookingId         String
+  provider          String
+  amount            Int
+  status            PaymentStatus    @default(PENDING)
+  providerReference String?          @unique
+  paidAt            DateTime?
+  booking           Booking          @relation(fields: [bookingId], references: [id])
+  refunds           Refund[]
+  bankTransfer      BankTransfer?
+  receipts          PaymentReceipt[]
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@index([status, createdAt])
+  @@map("payments")
+}
+
+model PaymentSettings {
+  id            String   @id @default("bank_transfer")
+  enabled       Boolean  @default(false)
+  bankBin       String   @default("") @db.VarChar(6)
+  bankName      String   @default("")
+  accountNumber String   @default("") @db.VarChar(19)
+  accountName   String   @default("")
+  qrMode        String   @default("DYNAMIC") @db.VarChar(10)
+  staticQrUrl   String?
+  instructions  String   @db.Text
+  updatedAt     DateTime @updatedAt
+
+  @@map("payment_settings")
+}
+
+// Immutable beneficiary/instructions snapshot for each payment attempt.
+model BankTransfer {
+  paymentId            String    @id
+  bankBin              String    @db.VarChar(6)
+  bankName             String
+  accountNumber        String    @db.VarChar(19)
+  accountName          String
+  qrMode               String    @db.VarChar(10)
+  staticQrUrl          String?
+  qrPayload            String    @db.Text
+  transferContent      String    @unique @db.VarChar(50)
+  instructions         String    @db.Text
+  submittedAt          DateTime?
+  reviewedAt           DateTime?
+  reviewedBy           String?
+  reviewNote           String?   @db.Text
+  reconciliationSource String    @default("MANUAL")
+  payment              Payment   @relation(fields: [paymentId], references: [id])
+
+  @@map("bank_transfers")
+}
+
+model PaymentReceipt {
+  id        String   @id @default(cuid())
+  paymentId String
+  filename  String   @unique
+  mimeType  String
+  size      Int
+  createdAt DateTime @default(now())
+  payment   Payment  @relation(fields: [paymentId], references: [id])
+
+  @@index([paymentId, createdAt])
+  @@map("payment_receipts")
+}
+
+model Refund {
+  id        String   @id @default(cuid())
+  paymentId String
+  amount    Int
+  status    String   @default("PENDING")
+  reason    String
+  payment   Payment  @relation(fields: [paymentId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("refunds")
+}
+
+model Combo {
+  id          String         @id @default(cuid())
+  name        String
+  description String
+  image       String?
+  price       Int
+  active      Boolean        @default(true)
+  bookings    BookingCombo[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@map("combos")
+}
+
+model BookingCombo {
+  bookingId String
+  comboId   String
+  quantity  Int
+  price     Int
+  booking   Booking  @relation(fields: [bookingId], references: [id])
+  combo     Combo    @relation(fields: [comboId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@id([bookingId, comboId])
+  @@map("booking_combos")
+}
+
+model Promotion {
+  id           String           @id @default(cuid())
+  code         String           @unique
+  name         String
+  type         PromotionType
+  value        Int
+  minSpend     Int              @default(0)
+  maxDiscount  Int
+  usageLimit   Int              @default(100)
+  perUserLimit Int              @default(1)
+  startsAt     DateTime
+  endsAt       DateTime
+  active       Boolean          @default(true)
+  bookings     Booking[]
+  usages       PromotionUsage[]
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@map("promotions")
+}
+
+model PromotionUsage {
+  id          String    @id @default(cuid())
+  promotionId String
+  userId      String
+  bookingId   String    @unique
+  promotion   Promotion @relation(fields: [promotionId], references: [id])
+  user        User      @relation(fields: [userId], references: [id])
+  booking     Booking   @relation(fields: [bookingId], references: [id])
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([promotionId, userId])
+  @@map("promotion_usages")
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  movieId   String
+  userId    String
+  rating    Int
+  content   String   @db.Text
+  visible   Boolean  @default(true)
+  movie     Movie    @relation(fields: [movieId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([movieId, userId])
+  @@map("reviews")
+}
+
+model Favorite {
+  userId    String
+  movieId   String
+  user      User     @relation(fields: [userId], references: [id])
+  movie     Movie    @relation(fields: [movieId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@id([userId, movieId])
+  @@map("favorites")
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  title     String
+  content   String    @db.Text
+  readAt    DateTime?
+  user      User      @relation(fields: [userId], references: [id])
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([userId, readAt])
+  @@map("notifications")
+}
+
+model LoyaltyTransaction {
+  id        String   @id @default(cuid())
+  userId    String
+  bookingId String?
+  points    Int
+  reason    String
+  user      User     @relation(fields: [userId], references: [id])
+  booking   Booking? @relation(fields: [bookingId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, createdAt])
+  @@map("loyalty_transactions")
+}
+
+model Banner {
+  id        String   @id @default(cuid())
+  movieId   String?
+  title     String
+  subtitle  String
+  image     String
+  active    Boolean  @default(true)
+  sortOrder Int      @default(0)
+  movie     Movie?   @relation(fields: [movieId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("banners")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String
+  entity    String
+  entityId  String?
+  detail    String?  @db.Text
+  user      User?    @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([createdAt, entity])
+  @@map("audit_logs")
+}
+
+model Setting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("settings")
+}
+
+model RateLimit {
+  key       String   @id
+  count     Int      @default(1)
+  resetAt   DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([resetAt])
+  @@map("rate_limits")
+}

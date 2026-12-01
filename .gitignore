@@ -1,0 +1,62 @@
+# Dependencies and generated builds
+node_modules/
+.next/
+.next-test/
+out/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# Local environment and credentials; keep the safe template
+.env
+.env.*
+!.env.example
+.envrc
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials/
+.aws/
+.ssh/
+.codex/
+
+# MySQL data, uploaded bank QR images and private payment receipts
+.runtime/
+storage/
+/public/images/payment-qr*
+/public/receipts/
+/public/uploads/*
+!/public/uploads/.gitkeep
+/backups/
+/database-backups/
+*.sql
+!/prisma/migrations/**/*.sql
+*.sql.gz
+*.sql.zip
+*.sql.bak
+*.dump
+*.sqlite
+*.sqlite3
+*.db
+*.ibd
+
+# Test output and local logs
+coverage/
+test-results/
+playwright-report/
+blob-report/
+*.log
+*.pid
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
