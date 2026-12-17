@@ -12,6 +12,8 @@ import { Button } from '@/components/ui/button';
 import { Empty, ErrorState, Loading } from '@/components/ui/states';
 import { Progress } from './booking';
 import { BankPayment, type BankPaymentData } from './bank-payment';
+import { HoldCountdown } from '@/components/hold-countdown';
+import { PaymentHistory } from './payment-history';
 type Payment = {
   id: string;
   amount: number;
@@ -32,12 +34,13 @@ export function PaymentPage({ id }: { id: string }) {
         { outcome },
       );
       if (result.payment.status === 'SUCCEEDED') {
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- A fresh document avoids the observed stalled ticket transition after settlement.
         window.location.assign('/tickets/' + result.bookingId);
       } else {
         await data.refresh();
         toast.info(
           result.payment.status === 'REFUND_PENDING'
-            ? 'Ghế hết hạn giữ. Giao dịch chuyển đối soát hoàn tiền.'
+            ? 'Đơn không thể phát hành vé. Giao dịch chuyển đối soát hoàn tiền.'
             : 'Giao dịch thử nghiệm thất bại.',
         );
       }
@@ -59,9 +62,19 @@ export function PaymentPage({ id }: { id: string }) {
           <BankPayment payment={data.data} refresh={data.refresh} />
         ) : data.data ? (
           <div className="panel payment-box">
-            <p className="eyebrow">MOCK PAYMENT · DEVELOPMENT ONLY</p>
-            <h1>Thanh toán thử nghiệm.</h1>
-            <p className="small-text">Đây là môi trường giả lập. Không có tiền thật được chuyển.</p>
+            <p className="eyebrow">
+              {data.data.provider === 'mock'
+                ? 'MOCK PAYMENT · DEVELOPMENT ONLY'
+                : data.data.provider.toUpperCase() + ' SANDBOX'}
+            </p>
+            <h1>
+              {data.data.provider === 'mock' ? 'Thanh toán thử nghiệm.' : 'Trạng thái thanh toán.'}
+            </h1>
+            <p className="small-text">
+              {data.data.provider === 'mock'
+                ? 'Đây là môi trường giả lập. Không có tiền thật được chuyển.'
+                : 'Chỉ xác nhận kết quả từ thông báo có chữ ký của cổng thanh toán Sandbox.'}
+            </p>
             <div className="order-row">
               <span>Mã giao dịch</span>
               <span style={{ fontSize: 9 }}>{data.data.transactionId}</span>
@@ -75,12 +88,23 @@ export function PaymentPage({ id }: { id: string }) {
               <span>{data.data.booking.code}</span>
             </div>
             <div className="payment-total">{money(data.data.amount)}</div>
+            <HoldCountdown
+              expiresAt={data.data.booking.expiresAt}
+              serverTime={data.data.serverTime}
+              active={data.data.booking.status === 'PENDING'}
+            />
+            {data.data.status === 'REFUND_PENDING' && (
+              <p className="notice warning">
+                Đã ghi nhận xác nhận thanh toán nhưng đơn không thể phát hành vé. Vui lòng liên hệ
+                hỗ trợ để đối soát hoàn tiền; không thanh toán lại đơn này.
+              </p>
+            )}
             <div className="notice">
               <ShieldCheck size={15} style={{ display: 'inline', marginRight: 7 }} />
               Số tiền lấy trực tiếp từ đơn trên backend.
             </div>
             <div className="stage-actions">
-              {data.data.status === 'PENDING' ? (
+              {data.data.status === 'PENDING' && data.data.provider === 'mock' ? (
                 <>
                   <Button disabled={busy} onClick={() => simulate('success')}>
                     <CreditCard size={16} />
@@ -107,6 +131,7 @@ export function PaymentPage({ id }: { id: string }) {
                 </>
               )}
             </div>
+            <PaymentHistory entries={data.data.history} />
             <Link
               href="/account?tab=bookings"
               className="text-link"

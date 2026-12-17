@@ -1769,6 +1769,9 @@ p {
   gap: 30px;
   align-items: start;
 }
+.account-layout > * {
+  min-width: 0;
+}
 .account-sidebar {
   padding: 24px 18px;
 }

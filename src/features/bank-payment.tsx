@@ -7,6 +7,8 @@ import { api, post } from '@/lib/client';
 import { money, dateTime } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import type { BookingView } from '@/types/api';
+import { remainingHoldSeconds } from '@/lib/booking-state';
+import { PaymentHistory, type PaymentHistoryEntry } from './payment-history';
 export type BankDetails = {
   bankBin: string;
   bankName: string;
@@ -32,6 +34,7 @@ export type BankPaymentData = {
   receipts: { id: string; createdAt: string; size: number }[];
   qrImage: string | null;
   serverTime: string;
+  history: PaymentHistoryEntry[];
 };
 const names: Record<string, string> = {
   PENDING: 'Chờ thanh toán',
@@ -55,7 +58,7 @@ export function BankPayment({
     const tick = () =>
       setRemaining(
         p.booking.status === 'PENDING'
-          ? Math.max(0, Math.ceil((Date.parse(p.booking.expiresAt) - Date.now() - offset) / 1000))
+          ? remainingHoldSeconds(p.booking.expiresAt, Date.now() + offset)
           : 0,
       );
     tick();
@@ -262,6 +265,7 @@ export function BankPayment({
         </>
       )}
       {bank.reviewNote && <p className="notice">Ghi chú đối soát: {bank.reviewNote}</p>}
+      <PaymentHistory entries={p.history} />
       <Link href="/account?tab=bookings" className="text-link">
         Về lịch sử đơn hàng →
       </Link>

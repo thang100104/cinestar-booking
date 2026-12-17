@@ -564,7 +564,7 @@ function AdminModule({ meta }: { meta: Meta }) {
               </thead>
               <tbody>
                 {data.data.items.map((row) => (
-                  <tr key={row.id}>
+                  <tr key={row.id} data-testid={'admin-row-' + row.id}>
                     <td>
                       <div className="table-title">
                         {row.poster && <img src={row.poster} alt="" />}

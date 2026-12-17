@@ -106,8 +106,19 @@ export async function getPayment(userId: string, paymentId: string) {
     await expireHolds(tx, pre.booking.showtimeId);
     return tx.payment.findUniqueOrThrow({ where: { id: paymentId }, include: bankInclude });
   });
+  const history = await db.auditLog.findMany({
+    where: {
+      OR: [
+        { entity: 'payments', entityId: p.id },
+        { entity: 'bookings', entityId: p.bookingId },
+      ],
+    },
+    select: { id: true, action: true, createdAt: true },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+  });
   return {
     ...p,
+    history,
     serverTime: new Date().toISOString(),
     qrImage: p.bankTransfer
       ? p.bankTransfer.qrMode === 'STATIC'

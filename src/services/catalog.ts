@@ -44,7 +44,10 @@ export async function showtimes(params: URLSearchParams) {
     active: true,
     startsAt: { gte: start > new Date() ? start : new Date(), lt: end },
     movie: { deletedAt: null, status: { not: 'ARCHIVED' } },
-    room: { active: true, cinema: { active: true, ...(cinemaId ? { id: cinemaId } : {}) } },
+    room: {
+      active: true,
+      cinema: { active: true, deletedAt: null, ...(cinemaId ? { id: cinemaId } : {}) },
+    },
     ...(movieId ? { movieId } : {}),
   });
 }

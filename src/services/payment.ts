@@ -1,8 +1,9 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import type { Prisma } from '@prisma/client';
 import { db } from '@/lib/db';
 import { assert } from '@/lib/errors';
 import { bookingInclude, uniqueCode } from './booking';
-import { expireHolds, lockShowtime, transaction } from './transactions';
+import { closePendingPayments, expireHolds, lockShowtime, transaction } from './transactions';
 import { bankSnapshot } from './bank-transfer';
 export function safeEqual(a: string, b: string) {
   const x = Buffer.from(a);
@@ -63,7 +64,7 @@ export async function startPayment(userId: string, bookingId: string, provider: 
     const transactionId = uniqueCode('PAY');
     const snapshot =
       provider === 'vietqr' ? await bankSnapshot(tx, b.code, transactionId, b.total) : null;
-    return tx.payment.create({
+    const created = await tx.payment.create({
       data: {
         bookingId,
         provider,
@@ -72,6 +73,10 @@ export async function startPayment(userId: string, bookingId: string, provider: 
         ...(snapshot ? { bankTransfer: { create: snapshot } } : {}),
       },
     });
+    await tx.auditLog.create({
+      data: { userId, action: 'PAYMENT_CREATED', entity: 'payments', entityId: created.id },
+    });
+    return created;
   });
   const app = process.env.APP_URL || 'http://localhost:2006';
   if (provider === 'mock' || provider === 'vietqr')
@@ -211,6 +216,7 @@ export function verifyMomo(params: Record<string, string | number>) {
       Number(params.resultCode) === 0 ? `momo:${params.transId}` : `momo:failed:${params.orderId}`,
   };
 }
+class TicketIssuanceError extends Error {}
 export async function settlePayment(
   input: { transactionId: string; amount: number; success: boolean; reference: string },
   expectedProvider: string,
@@ -221,7 +227,7 @@ export async function settlePayment(
     include: { booking: true },
   });
   assert(pre && pre.provider === expectedProvider, 'Không tìm thấy giao dịch.', 404);
-  const result = await transaction(async (tx) => {
+  const apply = async (tx: Prisma.TransactionClient, ticketFailure = false) => {
     await lockShowtime(tx, pre.booking.showtimeId);
     await expireHolds(tx, pre.booking.showtimeId);
     const p = await tx.payment.findUniqueOrThrow({
@@ -251,13 +257,7 @@ export async function settlePayment(
       'Số tiền giao dịch không khớp.',
       400,
     );
-    if (
-      p.status !== 'PENDING' &&
-      !(
-        input.success &&
-        (p.status === 'EXPIRED' || (expectedProvider === 'vietqr' && p.status === 'FAILED'))
-      )
-    )
+    if (p.status !== 'PENDING' && !(input.success && ['EXPIRED', 'FAILED'].includes(p.status)))
       return { payment: p, duplicate: true, bookingId: p.bookingId };
     if (expectedProvider === 'vietqr' && review) {
       await tx.bankTransfer.update({
@@ -283,6 +283,14 @@ export async function settlePayment(
         where: { id: p.id },
         data: { status: 'FAILED', providerReference: input.reference },
       });
+      await tx.auditLog.create({
+        data: {
+          userId: p.booking.userId,
+          action: 'PAYMENT_FAILED',
+          entity: 'payments',
+          entityId: p.id,
+        },
+      });
       return { payment, duplicate: false, bookingId: p.bookingId };
     }
     const b = p.booking;
@@ -290,6 +298,7 @@ export async function settlePayment(
       where: { bookingId: b.id, holdId: b.holdId, status: 'HELD', expiresAt: { gt: new Date() } },
     });
     if (
+      ticketFailure ||
       b.status !== 'PENDING' ||
       b.expiresAt <= new Date() ||
       b.hold.status !== 'ACTIVE' ||
@@ -301,20 +310,54 @@ export async function settlePayment(
       });
       if (b.status !== 'PAID')
         await tx.booking.update({ where: { id: b.id }, data: { status: 'REFUND_PENDING' } });
+      if (b.status !== 'PAID') {
+        await tx.showtimeSeat.updateMany({
+          where: { bookingId: b.id, status: 'HELD' },
+          data: { status: 'AVAILABLE', bookingId: null, holdId: null, expiresAt: null },
+        });
+        await tx.seatHold.updateMany({
+          where: { id: b.holdId, status: 'ACTIVE' },
+          data: { status: 'RELEASED' },
+        });
+        await closePendingPayments(tx, { id: b.id }, 'FAILED');
+      }
       await tx.refund.create({
         data: {
           paymentId: p.id,
           amount: p.amount,
-          reason: 'Tiền đến sau khi hết hạn giữ ghế; cần đối soát hoàn tiền.',
+          reason: ticketFailure
+            ? 'Đã nhận xác nhận thanh toán nhưng không thể phát hành vé; cần đối soát hoàn tiền.'
+            : 'Đơn không còn đủ điều kiện phát hành vé; cần đối soát hoàn tiền.',
         },
       });
       await tx.notification.create({
         data: {
           userId: b.userId,
           title: 'Giao dịch cần đối soát',
-          content:
-            'Thanh toán đến sau hạn giữ ghế. Nhân viên sẽ xử lý hoàn tiền, không phát hành vé.',
+          content: ticketFailure
+            ? 'Đã nhận xác nhận thanh toán nhưng phát hành vé gặp lỗi. Ghế đã giải phóng; vui lòng liên hệ hỗ trợ để đối soát hoàn tiền. Không thanh toán lại đơn này.'
+            : 'Đơn không còn đủ điều kiện giữ ghế. Nhân viên sẽ xử lý hoàn tiền, không phát hành vé.',
         },
+      });
+      await tx.auditLog.createMany({
+        data: [
+          ...(ticketFailure
+            ? [
+                {
+                  userId: b.userId,
+                  action: 'TICKET_ISSUANCE_FAILED',
+                  entity: 'payments',
+                  entityId: p.id,
+                },
+              ]
+            : []),
+          {
+            userId: b.userId,
+            action: 'PAYMENT_REFUND_PENDING',
+            entity: 'payments',
+            entityId: p.id,
+          },
+        ],
       });
       return { payment, duplicate: false, bookingId: b.id };
     }
@@ -325,16 +368,20 @@ export async function settlePayment(
     await tx.booking.update({ where: { id: b.id }, data: { status: 'PAID' } });
     // A previously rejected bank attempt may be verified after a retry was opened.
     // Close the retry; any later real funds for it still follow the refund branch.
-    await tx.payment.updateMany({
-      where: { bookingId: b.id, id: { not: p.id }, provider: 'vietqr', status: 'PENDING' },
-      data: { status: 'FAILED' },
-    });
+    await closePendingPayments(tx, { id: b.id }, 'FAILED');
     await tx.seatHold.update({ where: { id: b.holdId }, data: { status: 'CONSUMED' } });
     await tx.showtimeSeat.updateMany({
       where: { bookingId: b.id, status: 'HELD' },
       data: { status: 'BOOKED', expiresAt: null },
     });
-    await tx.ticket.create({ data: { bookingId: b.id, code: uniqueCode('TKT') } });
+    try {
+      const code = uniqueCode('TKT');
+      ticketPayload(code); // Check signing configuration before committing a usable ticket.
+      await tx.ticket.create({ data: { bookingId: b.id, code } });
+    } catch {
+      // Roll back every sale/loyalty/promotion write before recording the real funds for refund.
+      throw new TicketIssuanceError('Không thể phát hành vé.');
+    }
     if (b.promotionId)
       await tx.promotionUsage.create({
         data: { promotionId: b.promotionId, userId: b.userId, bookingId: b.id },
@@ -355,7 +402,16 @@ export async function settlePayment(
       data: { userId: b.userId, action: 'PAYMENT_SUCCEEDED', entity: 'payments', entityId: p.id },
     });
     return { payment, duplicate: false, bookingId: b.id };
-  });
+  };
+  let result;
+  try {
+    result = await transaction((tx) => apply(tx));
+  } catch (error) {
+    if (!(error instanceof TicketIssuanceError)) throw error;
+    // Do not acknowledge a gateway if this durable compensation also fails: its retry is safe.
+    // Re-read under the same lock in case another callback has already completed the booking.
+    result = await transaction((tx) => apply(tx, true));
+  }
   if (!result.duplicate && result.payment.status === 'SUCCEEDED') {
     // Lỗi SMTP không làm đảo ngược giao dịch tài chính đã commit.
     try {

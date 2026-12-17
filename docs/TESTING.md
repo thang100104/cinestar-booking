@@ -1,5 +1,7 @@
 # Kiểm thử
 
+Kết quả đối chiếu FR01–FR23 đợt 03–17/12/2026 nằm tại [TEST_REPORT](TEST_REPORT.md) và [ma trận truy vết](REQUIREMENTS_TRACEABILITY_MATRIX.md). Các số lượng test trong phần lịch sử bên dưới thuộc từng vòng cũ.
+
 ## Môi trường tách biệt
 
 Website phát triển dùng database `cinestar`. Unit/Integration/E2E dùng **cinestar_test**. Tệp `.env.test` bị gitignore và được tạo bởi:
@@ -23,7 +25,13 @@ npm audit
 
 Unit tests dùng Vitest: validation, giá ghế, khuyến mãi, giới hạn số lượng, chữ ký QR/VNPay/MoMo. Integration tests dùng MySQL InnoDB thật: khóa cạnh tranh ghế, hết hạn giữ, sở hữu hold, giá/combo/promo server, giới hạn promo đồng thời, callback lặp, sai số tiền, thanh toán thất bại, tiền đến muộn, hủy vé, check-in đồng thời, đúng rạp, lịch trùng và CRUD/audit/dashboard.
 
-Playwright mở Chrome cục bộ nếu có `/Applications/Google Chrome.app`; máy khác cài `npx playwright install chromium`. Máy chủ test cổng 2007 dùng `.next-test`, APP_URL test và DB test. Máy chủ website cổng 2006 không được dùng để thực hiện các test mutation. E2E kiểm tra trang chủ, tìm kiếm, mobile overflow/menu, đăng ký/đăng nhập, RBAC/CSRF/IDOR, luồng đặt vé-combo-mã-thanh toán-QR-download, Admin CRUD/CSV và giới hạn Staff.
+Playwright ưu tiên Chromium được cài bằng `npx playwright install chromium`; chỉ dùng Chrome cục bộ khi chưa có Chromium và máy có `/Applications/Google Chrome.app`. Máy chủ test cổng 2007 dùng `.next-test`, APP_URL test và DB test. Máy chủ website cổng 2006 không được dùng để thực hiện các test mutation. E2E kiểm tra trang chủ, tìm kiếm, mobile overflow/menu, đăng ký/đăng nhập, RBAC/CSRF/IDOR, luồng đặt vé-combo-mã-thanh toán-QR-download, Admin CRUD/CSV và giới hạn Staff.
+
+Vòng FR ưu tiên Chromium khớp phiên bản Playwright (`npx playwright install chromium`); chỉ dùng Chrome hệ thống khi chưa cài bundled Chromium. Test server phải được tạo mới (`reuseExistingServer: false`) và cấu hình kiểm tra URL DB đúng `/cinestar_test`; không tái sử dụng server có thể trỏ nhầm DB.
+
+`tests/helpers/ticket-failure.ts` tạo/dọn trigger MySQL giới hạn theo booking fixture để kiểm chứng lỗi INSERT vé thật. MySQL bật binary log cần quyền quản trị tạo trigger: helper dùng root từ `DB_ROOT_PASSWORD` cục bộ hoặc môi trường container Compose, không đổi quyền user ứng dụng hoặc biến MySQL toàn cục. Cần mysql CLI trên PATH hoặc Docker Compose; macOS hiện tại dùng MySQL native. SQL luôn chỉ tới `cinestar_test`; không có nhánh tạo lỗi trong mã ứng dụng.
+
+Xuất bằng chứng chia sẻ sau khi đủ check: `npm test -- --reporter=default --reporter=json --outputFile=.runtime/fr-vitest.json`, chạy E2E để tạo `test-results/e2e-results.json`, lưu exit code lint/typecheck/build tại `.runtime/fr-checks.json`, rồi `node scripts/export-test-evidence.mjs`. JSON đã lọc nằm trong `docs/evidence/functional-tests.json`; raw trace/body/log chứa thông tin phiên phải giữ cục bộ.
 
 Ảnh kiểm thử: `.runtime/home-desktop.png`, `home-mobile.png`, `ticket-desktop.png`, `admin-desktop.png`. Báo cáo HTML: `playwright-report/index.html`. Trace và ảnh lỗi: `test-results/`. Các thư mục này không commit.
 

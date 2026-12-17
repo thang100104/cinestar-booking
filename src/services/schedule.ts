@@ -26,7 +26,12 @@ export async function saveShowtime(input: z.infer<typeof showtimeSchema>, id?: s
     await tx.$queryRaw`SELECT id FROM movies WHERE id = ${input.movieId} FOR UPDATE`;
     const movie = await tx.movie.findUnique({ where: { id: input.movieId } });
     assert(
-      room?.active && room.cinema.active && movie && !movie.deletedAt,
+      room?.active &&
+        room.cinema.active &&
+        !room.cinema.deletedAt &&
+        movie &&
+        !movie.deletedAt &&
+        movie.status !== 'ARCHIVED',
       'Phòng chiếu hoặc phim không khả dụng.',
     );
     assert(input.startsAt > new Date(), 'Suất chiếu phải nằm trong tương lai.');

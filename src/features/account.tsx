@@ -43,9 +43,13 @@ export function Account() {
   const [now] = useState(() => Date.now());
   const [tab, setTab] = useState(params.get('tab') || 'profile'),
     [filter, setFilter] = useState('all'),
+    [bookingPage, setBookingPage] = useState(1),
     [cancel, setCancel] = useState<BookingView | null>(null),
     [busy, setBusy] = useState(false);
   const data = useResource<AccountData>('/api/account');
+  const history = useResource<{ items: BookingView[]; total: number }>(
+    tab === 'bookings' ? `/api/bookings?page=${bookingPage}&limit=10&filter=${filter}` : null,
+  );
   const methods = useResource<{ mock: boolean; vnpay: boolean; momo: boolean; vietqr: boolean }>(
     '/api/payment-methods',
   );
@@ -65,6 +69,7 @@ export function Account() {
   if (!a) return null;
   const refresh = async () => {
     await data.refresh();
+    await history.refresh();
     await auth.refresh();
   };
   return (
@@ -229,121 +234,139 @@ export function Account() {
                   <button
                     className={'chip ' + (filter === v ? 'active' : '')}
                     key={v}
-                    onClick={() => setFilter(v)}
+                    onClick={() => {
+                      setFilter(v);
+                      setBookingPage(1);
+                    }}
                   >
                     {label}
                   </button>
                 ))}
               </div>
-              {a.bookings
-                .filter(
-                  (b) =>
-                    filter === 'all' ||
-                    (filter === 'upcoming' &&
-                      b.status === 'PAID' &&
-                      b.ticket?.status === 'VALID' &&
-                      new Date(b.showtime.startsAt) > new Date()) ||
-                    (filter === 'used' && b.ticket?.status === 'USED') ||
-                    (filter === 'cancelled' &&
-                      ['CANCELLED', 'REFUND_PENDING'].includes(b.status)) ||
-                    (filter === 'pending' && b.status === 'PENDING'),
-                )
-                .map((b) => (
-                  <article className="booking-list-card" key={b.id}>
-                    <img src={b.showtime.movie.poster} alt="" />
-                    <div className="booking-list-content">
-                      <h3>{b.showtime.movie.title}</h3>
-                      <p>
-                        {b.showtime.room.cinema.name} · {b.showtime.room.name}
-                      </p>
-                      <p>
-                        {dateTime(b.showtime.startsAt, { year: 'numeric' })} · Ghế{' '}
-                        {b.items.map((i) => i.seat.row + i.seat.number).join(', ')}
-                      </p>
-                      <p style={{ fontSize: 9 }}>{b.code}</p>
-                      <span className={'status ' + b.status}>
+              {history.loading && <Loading count={1} />}
+              {history.error && <ErrorState message={history.error} retry={history.refresh} />}
+              {(!history.loading && !history.error ? history.data?.items : [])?.map((b) => (
+                <article className="booking-list-card" key={b.id}>
+                  <img src={b.showtime.movie.poster} alt="" />
+                  <div className="booking-list-content">
+                    <h3>{b.showtime.movie.title}</h3>
+                    <p>
+                      {b.showtime.room.cinema.name} · {b.showtime.room.name}
+                    </p>
+                    <p>
+                      {dateTime(b.showtime.startsAt, { year: 'numeric' })} · Ghế{' '}
+                      {b.items.map((i) => i.seat.row + i.seat.number).join(', ')}
+                    </p>
+                    <p style={{ fontSize: 9 }}>{b.code}</p>
+                    <span className={'status ' + b.status}>
+                      {
                         {
-                          {
-                            PENDING: 'Chờ thanh toán',
-                            PAID: 'Đã thanh toán',
-                            CANCELLED: 'Đã hủy',
-                            EXPIRED: 'Hết hạn',
-                            REFUND_PENDING: 'Chờ hoàn tiền',
-                          }[b.status]
-                        }
-                      </span>
-                    </div>
-                    <div className="booking-list-actions">
-                      <strong>{money(b.total)}</strong>
-                      {b.payments
-                        .filter((p) => p.provider === 'vietqr')
-                        .map((p) => (
-                          <Button asChild size="sm" variant="ghost" key={p.id}>
-                            <Link href={'/payment/' + p.id}>
-                              Thông tin chuyển khoản
-                              {b.payments.filter((v) => v.provider === 'vietqr').length > 1
-                                ? ' · ' + p.transactionId.slice(-6)
-                                : ''}
-                            </Link>
-                          </Button>
-                        ))}
-                      {b.ticket && (
-                        <Button asChild size="sm">
-                          <Link href={'/tickets/' + b.id}>Xem vé</Link>
-                        </Button>
-                      )}
-                      {b.status === 'PENDING' && new Date(b.expiresAt) > new Date() && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={async () => {
-                            try {
-                              const existing = b.payments.find((p) => p.status === 'PENDING');
-                              if (existing && ['mock', 'vietqr'].includes(existing.provider)) {
-                                router.push('/payment/' + existing.id);
-                                return;
-                              }
-                              const provider =
-                                existing?.provider ||
-                                (methods.data?.vietqr
-                                  ? 'vietqr'
-                                  : methods.data?.mock
-                                    ? 'mock'
-                                    : methods.data?.vnpay
-                                      ? 'vnpay'
-                                      : 'momo');
-                              const r = await post<{ url: string }>('/api/payments', {
-                                bookingId: b.id,
-                                provider,
-                              });
-                              window.location.assign(r.url);
-                            } catch (e) {
-                              toast.error((e as Error).message);
+                          PENDING: 'Chờ thanh toán',
+                          PAID: 'Đã thanh toán',
+                          CANCELLED: 'Đã hủy',
+                          EXPIRED: 'Hết hạn',
+                          REFUND_PENDING: 'Chờ hoàn tiền',
+                        }[b.status]
+                      }
+                    </span>
+                  </div>
+                  <div className="booking-list-actions" style={{ flexWrap: 'wrap' }}>
+                    <strong>{money(b.total)}</strong>
+                    {b.payments.map((p) => (
+                      <Button asChild size="sm" variant="ghost" key={p.id}>
+                        <Link href={'/payment/' + p.id}>
+                          {p.provider === 'vietqr'
+                            ? 'Thông tin chuyển khoản'
+                            : 'Trạng thái giao dịch'}
+                          {b.payments.length > 1 ? ' · ' + p.transactionId.slice(-6) : ''}
+                        </Link>
+                      </Button>
+                    ))}
+                    {b.ticket && (
+                      <Button asChild size="sm">
+                        <Link href={'/tickets/' + b.id}>Xem vé</Link>
+                      </Button>
+                    )}
+                    {b.status === 'PENDING' && new Date(b.expiresAt) > new Date() && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={async () => {
+                          try {
+                            const existing = b.payments.find((p) => p.status === 'PENDING');
+                            if (existing && ['mock', 'vietqr'].includes(existing.provider)) {
+                              router.push('/payment/' + existing.id);
+                              return;
                             }
-                          }}
+                            const provider =
+                              existing?.provider ||
+                              (methods.data?.vietqr
+                                ? 'vietqr'
+                                : methods.data?.mock
+                                  ? 'mock'
+                                  : methods.data?.vnpay
+                                    ? 'vnpay'
+                                    : 'momo');
+                            const r = await post<{ url: string }>('/api/payments', {
+                              bookingId: b.id,
+                              provider,
+                            });
+                            window.location.assign(r.url);
+                          } catch (e) {
+                            toast.error((e as Error).message);
+                          }
+                        }}
+                      >
+                        Thanh toán
+                      </Button>
+                    )}
+                    {['PAID', 'PENDING'].includes(b.status) &&
+                      new Date(b.showtime.startsAt).getTime() > now + 7200000 &&
+                      b.ticket?.status !== 'USED' && (
+                        <button
+                          className="text-link"
+                          style={{ background: 'none', border: 0, fontSize: 10 }}
+                          onClick={() => setCancel(b)}
                         >
-                          Thanh toán
-                        </Button>
+                          Yêu cầu hủy
+                        </button>
                       )}
-                      {['PAID', 'PENDING'].includes(b.status) &&
-                        new Date(b.showtime.startsAt).getTime() > now + 7200000 &&
-                        b.ticket?.status !== 'USED' && (
-                          <button
-                            className="text-link"
-                            style={{ background: 'none', border: 0, fontSize: 10 }}
-                            onClick={() => setCancel(b)}
-                          >
-                            Yêu cầu hủy
-                          </button>
-                        )}
-                    </div>
-                  </article>
-                ))}
-              {!a.bookings.length && (
+                  </div>
+                </article>
+              ))}
+              {!history.loading && !history.error && history.data?.total === 0 && (
                 <Empty
                   title="Chưa có buổi hẹn nào"
                   description="Khám phá phim đang chiếu và đặt vé đầu tiên của bạn."
                 />
+              )}
+              {!!history.data?.total && (
+                <div
+                  className="pagination"
+                  style={{ flexWrap: 'wrap' }}
+                  data-testid="booking-pagination"
+                >
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={history.loading || bookingPage === 1}
+                    onClick={() => setBookingPage((p) => p - 1)}
+                  >
+                    Trang đơn trước
+                  </Button>
+                  <span>
+                    Trang {bookingPage} / {Math.max(1, Math.ceil(history.data.total / 10))} ·{' '}
+                    {history.data.total} đơn
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={history.loading || bookingPage * 10 >= history.data.total}
+                    onClick={() => setBookingPage((p) => p + 1)}
+                  >
+                    Trang đơn sau
+                  </Button>
+                </div>
               )}
             </>
           )}

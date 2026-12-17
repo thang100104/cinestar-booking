@@ -545,15 +545,21 @@ export async function saveAdmin(key: string, body: unknown, actorId: string, id?
       return seat;
     });
   } else if (key === 'rooms' && id) {
-    assert(
-      (await db.showtime.count({
-        where: { roomId: id, startsAt: { gt: new Date() }, active: true },
-      })) === 0,
-      'Phòng có suất chiếu sắp tới, hãy xử lý lịch trước khi sửa.',
-    );
-    const old = await db.room.findUniqueOrThrow({ where: { id } });
-    assert(old.cinemaId === data.cinemaId, 'Không chuyển phòng sang rạp khác để bảo toàn lịch sử.');
-    row = await db.room.update({ where: { id }, data });
+    row = await transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM rooms WHERE id = ${id} FOR UPDATE`;
+      assert(
+        (await tx.showtime.count({
+          where: { roomId: id, startsAt: { gt: new Date() }, active: true },
+        })) === 0,
+        'Phòng có suất chiếu sắp tới, hãy xử lý lịch trước khi sửa.',
+      );
+      const old = await tx.room.findUniqueOrThrow({ where: { id } });
+      assert(
+        old.cinemaId === data.cinemaId,
+        'Không chuyển phòng sang rạp khác để bảo toàn lịch sử.',
+      );
+      return tx.room.update({ where: { id }, data });
+    });
   } else
     row = id
       ? await delegate(mod.model).update({ where: { id }, data })
@@ -583,13 +589,22 @@ export async function deleteAdmin(key: string, id: string, actorId: string) {
       })) === 0,
       'Rạp đang có suất chiếu sắp tới.',
     );
-  if (key === 'rooms')
-    assert(
-      (await db.showtime.count({
-        where: { roomId: id, active: true, startsAt: { gt: new Date() } },
-      })) === 0,
-      'Phòng đang có suất chiếu sắp tới.',
-    );
+  if (key === 'rooms') {
+    return transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM rooms WHERE id = ${id} FOR UPDATE`;
+      assert(
+        (await tx.showtime.count({
+          where: { roomId: id, startsAt: { gt: new Date() }, active: true },
+        })) === 0,
+        'Phòng đang có suất chiếu sắp tới.',
+      );
+      await tx.room.update({ where: { id }, data: { active: false } });
+      await tx.auditLog.create({
+        data: { userId: actorId, action: 'DELETE', entity: key, entityId: id },
+      });
+      return { deleted: true };
+    });
+  }
   if (key === 'seats')
     return saveAdmin(
       key,

@@ -25,6 +25,8 @@ Trang thanh toán hiển thị rõ mã đơn, số tiền do server tính, nội
 - REFUND_PENDING: tiền được xác nhận sau khi hết hạn/đơn hủy hoặc ghế không còn hợp lệ. Ghi nhận tiền và tạo Refund, không lấy lại ghế và không phát hành vé. Admin xử lý hoàn tiền bên ngoài rồi dùng workflow hoàn tiền hiện có.
 - REFUNDED: đã đối soát hoàn tiền.
 
+Bổ sung FR19 ngày 03/12/2026: nếu đã nhận xác nhận tiền nhưng INSERT vé hoặc cấu hình ký vé thất bại, transaction bán ghế/điểm/promo rollback; transaction bù ghi nhận tiền, chuyển REFUND_PENDING, nhả ghế, tạo đúng một yêu cầu hoàn và audit/thông báo. Không tự phát hành lại vé cho ghế đã nhả. Admin xử lý hoàn tiền bằng quy trình đối soát hiện có. Timeline trong trang payment giúp khách theo dõi; nút khai báo vẫn không cấp vé.
+
 Xác nhận dùng chung transaction khóa suất chiếu với VNPay/MoMo/mock. Kiểm tra quyền Admin còn hoạt động, số tiền bằng số tiền Payment, trạng thái đơn, hold và số lượng ghế. `providerReference=bank:<BIN>:<mã giao dịch>` unique, ngăn một giao dịch ngân hàng cấp vé cho hai lần thanh toán. Gọi lặp không tạo thêm vé/điểm. Thay đổi cấu hình ngân hàng chỉ áp dụng cho lần thanh toán mới, mỗi BankTransfer giữ snapshot bất biến.
 
 Biên lai lưu tại `RECEIPT_DIR` (mặc định `storage/receipts`), ngoài public và thư mục upload công khai. Chỉ chủ đơn và Admin truy cập qua API kiểm tra session/ownership; Staff không có quyền xem biên lai của khách. API trả no-store, nosniff; không đưa đường dẫn file ra JSON. Ảnh QR cố định là thông tin công khai. Không ghi số tài khoản, biên lai hay khóa vào audit log. Backup/khôi phục cả MySQL, thư mục receipts và uploads, đặt quyền filesystem phù hợp; giới hạn thời gian lưu biên lai theo chính sách của đơn vị vận hành.

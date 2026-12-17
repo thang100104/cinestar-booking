@@ -92,6 +92,9 @@ export const querySchema = z.object({
   q: z.string().max(100).default(''),
   sort: z.enum(['newest', 'oldest', 'title']).default('newest'),
 });
+export const bookingHistoryQuerySchema = querySchema.extend({
+  filter: z.enum(['all', 'upcoming', 'used', 'cancelled', 'pending']).default('all'),
+});
 export async function jsonBody(req: Request) {
   const reader = req.body?.getReader();
   if (!reader) return {};

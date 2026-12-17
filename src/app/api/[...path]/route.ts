@@ -38,6 +38,8 @@ import {
   createHold,
   getSeats,
   releaseHold,
+  synchronizeExpiredBookings,
+  listBookingHistory,
 } from '@/services/booking';
 import {
   checkIn,
@@ -176,6 +178,7 @@ async function handler(req: Request, ctx: { params: Promise<{ path: string[] }> 
     const user = await requireUser();
     await rateLimit(`api:${user.id}`, 240, 60000);
     if (p === 'account' && method === 'GET') {
+      await synchronizeExpiredBookings(user.id);
       const [bookings, favorites, notifications, loyalty] = await Promise.all([
         db.booking.findMany({
           where: { userId: user.id },
@@ -299,22 +302,10 @@ async function handler(req: Request, ctx: { params: Promise<{ path: string[] }> 
     if (p === 'bookings' && method === 'POST')
       return ok(await createBooking(user.id, bookingSchema.parse(await jsonBody(req))), 201);
     if (p === 'bookings' && method === 'GET') {
-      const { page, limit } = querySchema.parse(Object.fromEntries(query));
-      const where = { userId: user.id };
-      return ok({
-        items: await db.booking.findMany({
-          where,
-          include: bookingInclude,
-          take: limit,
-          skip: (page - 1) * limit,
-          orderBy: { createdAt: 'desc' },
-        }),
-        total: await db.booking.count({ where }),
-        page,
-        limit,
-      });
+      return ok(await listBookingHistory(user.id, query));
     }
     if (segments[0] === 'bookings' && segments.length === 2 && method === 'GET') {
+      await synchronizeExpiredBookings(user.id, segments[1]);
       const booking = await db.booking.findFirst({
         where: { id: segments[1], userId: user.id },
         include: bookingInclude,
@@ -714,12 +705,22 @@ async function handler(req: Request, ctx: { params: Promise<{ path: string[] }> 
           const fresh = await tx.refund.findUniqueOrThrow({ where: { id: r.id } });
           assert(fresh.status === 'PENDING', 'Yêu cầu đã được đối soát.', 409);
           await tx.payment.update({ where: { id: r.paymentId }, data: { status: 'REFUNDED' } });
+          await tx.auditLog.createMany({
+            data: [
+              { userId: user.id, action: 'REFUND_RECONCILED', entity: 'refunds', entityId: r.id },
+              {
+                userId: user.id,
+                action: 'PAYMENT_REFUNDED',
+                entity: 'payments',
+                entityId: r.paymentId,
+              },
+            ],
+          });
           return tx.refund.update({
             where: { id: r.id },
             data: { status: 'COMPLETED', reason: r.reason + ` | Đối soát: ${data.reference}` },
           });
         });
-        await audit(user.id, 'REFUND_RECONCILED', 'refunds', refund.id);
         return ok(refund);
       }
       const key = segments[1],

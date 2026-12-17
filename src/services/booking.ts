@@ -3,9 +3,9 @@ import { z } from 'zod';
 import { Prisma } from '@prisma/client';
 import { db } from '@/lib/db';
 import { assert } from '@/lib/errors';
-import { bookingSchema, holdSchema } from '@/validators';
+import { bookingHistoryQuerySchema, bookingSchema, holdSchema } from '@/validators';
 import { discountFor, seatPrice } from './pricing';
-import { expireHolds, lockShowtime, transaction } from './transactions';
+import { closePendingPayments, expireHolds, lockShowtime, transaction } from './transactions';
 export const bookingInclude = {
   showtime: { include: { movie: true, room: { include: { cinema: true } } } },
   items: { include: { seat: { include: { seatType: true } } } },
@@ -15,6 +15,44 @@ export const bookingInclude = {
 } satisfies Prisma.BookingInclude;
 export const uniqueCode = (prefix: string) =>
   `${prefix}-${randomBytes(8).toString('hex').toUpperCase()}`;
+export async function synchronizeExpiredBookings(userId: string, id?: string) {
+  const expired = await db.booking.findMany({
+    where: { userId, ...(id ? { id } : {}), status: 'PENDING', expiresAt: { lte: new Date() } },
+    select: { showtimeId: true },
+    distinct: ['showtimeId'],
+    orderBy: { showtimeId: 'asc' },
+  });
+  for (const { showtimeId } of expired) {
+    await transaction(async (tx) => {
+      await lockShowtime(tx, showtimeId);
+      await expireHolds(tx, showtimeId);
+    });
+  }
+}
+export async function listBookingHistory(userId: string, params: URLSearchParams) {
+  const { page, limit, filter } = bookingHistoryQuerySchema.parse(Object.fromEntries(params));
+  await synchronizeExpiredBookings(userId);
+  const where: Prisma.BookingWhereInput = {
+    userId,
+    ...(filter === 'upcoming'
+      ? { status: 'PAID', ticket: { status: 'VALID' }, showtime: { startsAt: { gt: new Date() } } }
+      : {}),
+    ...(filter === 'used' ? { ticket: { status: 'USED' } } : {}),
+    ...(filter === 'cancelled' ? { status: { in: ['CANCELLED', 'REFUND_PENDING'] } } : {}),
+    ...(filter === 'pending' ? { status: 'PENDING' } : {}),
+  };
+  const [items, total] = await Promise.all([
+    db.booking.findMany({
+      where,
+      include: bookingInclude,
+      take: limit,
+      skip: (page - 1) * limit,
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    }),
+    db.booking.count({ where }),
+  ]);
+  return { items, total, page, limit };
+}
 export async function getSeats(showtimeId: string, userId?: string) {
   return transaction(async (tx) => {
     await lockShowtime(tx, showtimeId);
@@ -51,7 +89,9 @@ export async function createHold(userId: string, input: z.infer<typeof holdSchem
       show?.active &&
         show.room.active &&
         show.room.cinema.active &&
+        !show.room.cinema.deletedAt &&
         !show.movie.deletedAt &&
+        show.movie.status !== 'ARCHIVED' &&
         show.startsAt > new Date(Date.now() + 5 * 60000),
       'Suất chiếu đã đóng đặt vé.',
     );
@@ -83,12 +123,25 @@ export async function createHold(userId: string, input: z.infer<typeof holdSchem
       where: { holdId: { in: oldIds }, status: 'PENDING' },
       data: { status: 'EXPIRED' },
     });
+    await closePendingPayments(tx, { holdId: { in: oldIds } }, 'EXPIRED');
+    if (oldIds.length)
+      await tx.auditLog.createMany({
+        data: oldIds.map((id) => ({
+          userId,
+          action: 'HOLD_RELEASED',
+          entity: 'seat_holds',
+          entityId: id,
+        })),
+      });
     const hold = await tx.seatHold.create({
       data: { userId, showtimeId: show.id, expiresAt: new Date(Date.now() + 10 * 60_000) },
     });
     await tx.showtimeSeat.updateMany({
       where: { showtimeId: show.id, seatId: { in: input.seatIds }, status: 'AVAILABLE' },
       data: { status: 'HELD', holdId: hold.id, expiresAt: hold.expiresAt },
+    });
+    await tx.auditLog.create({
+      data: { userId, action: 'HOLD_CREATED', entity: 'seat_holds', entityId: hold.id },
     });
     return hold;
   });
@@ -98,11 +151,12 @@ export async function releaseHold(userId: string, holdId: string) {
   assert(hold && hold.userId === userId, 'Không tìm thấy lượt giữ ghế.', 404);
   return transaction(async (tx) => {
     await lockShowtime(tx, hold.showtimeId);
+    await expireHolds(tx, hold.showtimeId);
     await tx.showtimeSeat.updateMany({
       where: { holdId, status: 'HELD' },
       data: { status: 'AVAILABLE', holdId: null, bookingId: null, expiresAt: null },
     });
-    await tx.seatHold.updateMany({
+    const released = await tx.seatHold.updateMany({
       where: { id: holdId, status: 'ACTIVE' },
       data: { status: 'RELEASED' },
     });
@@ -110,6 +164,11 @@ export async function releaseHold(userId: string, holdId: string) {
       where: { holdId, status: 'PENDING' },
       data: { status: 'EXPIRED' },
     });
+    await closePendingPayments(tx, { holdId, status: 'EXPIRED' }, 'EXPIRED');
+    if (released.count)
+      await tx.auditLog.create({
+        data: { userId, action: 'HOLD_RELEASED', entity: 'seat_holds', entityId: holdId },
+      });
     return { released: true };
   });
 }
@@ -197,6 +256,9 @@ export async function createBooking(userId: string, input: z.infer<typeof bookin
       where: { holdId: hold.id, status: 'HELD' },
       data: { bookingId: booking.id },
     });
+    await tx.auditLog.create({
+      data: { userId, action: 'BOOKING_CREATED', entity: 'bookings', entityId: booking.id },
+    });
     return booking;
   });
 }
@@ -226,10 +288,7 @@ export async function cancelBooking(userId: string, id: string) {
     });
     await tx.seatHold.update({ where: { id: booking.holdId }, data: { status: 'RELEASED' } });
     await tx.ticket.updateMany({ where: { bookingId: id }, data: { status: 'CANCELLED' } });
-    await tx.payment.updateMany({
-      where: { bookingId: id, provider: 'vietqr', status: 'PENDING' },
-      data: { status: 'FAILED' },
-    });
+    await closePendingPayments(tx, { id }, 'FAILED');
     for (const p of booking.payments.filter((p) => p.status === 'SUCCEEDED')) {
       await tx.refund.create({
         data: { paymentId: p.id, amount: p.amount, reason: 'Khách hàng hủy vé theo chính sách' },
@@ -250,6 +309,14 @@ export async function cancelBooking(userId: string, id: string) {
         content: paid
           ? 'Yêu cầu hoàn tiền đã được chuyển đến nhân viên đối soát.'
           : 'Đơn đặt vé đã được hủy.',
+      },
+    });
+    await tx.auditLog.create({
+      data: {
+        userId,
+        action: paid ? 'BOOKING_REFUND_REQUESTED' : 'BOOKING_CANCELLED',
+        entity: 'bookings',
+        entityId: id,
       },
     });
     return { status: paid ? 'REFUND_PENDING' : 'CANCELLED' };

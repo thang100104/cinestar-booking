@@ -363,7 +363,7 @@ function ReviewForm({ payment: p, done }: { payment: ReviewPayment; done: () => 
       );
       toast.success(
         result.payment.status === 'REFUND_PENDING'
-          ? 'Ghế hết hạn: đã ghi nhận tiền để đối soát hoàn.'
+          ? 'Đơn không thể cấp vé: đã ghi nhận tiền để đối soát hoàn.'
           : outcome === 'confirm'
             ? 'Đã xác nhận thanh toán'
             : 'Đã từ chối giao dịch',

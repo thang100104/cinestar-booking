@@ -86,6 +86,7 @@ test('Đăng ký, đăng nhập, RBAC, CSRF và IDOR', async ({ request }) => {
   ).toBe(200);
 });
 test('Đặt ghế, combo, khuyến mãi, thanh toán và vé QR qua giao diện', async ({ page, request }) => {
+  test.setTimeout(300000);
   const customerEmail = 'booking-' + randomUUID() + '@test.local';
   expect(
     (
@@ -125,8 +126,20 @@ test('Đặt ghế, combo, khuyến mãi, thanh toán và vé QR qua giao diện
   await page.getByRole('button', { name: /Giả lập thanh toán/ }).click();
   await page.getByRole('button', { name: /^Thanh toán / }).click();
   await expect(page).toHaveURL(/payment\//, { timeout: 60000 });
+  await expect(page.getByTestId('payment-countdown')).toHaveText(/0[0-9]:[0-5][0-9]/);
+  const paymentId = new URL(page.url()).pathname.split('/').pop()!;
+  const settlement = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname.endsWith('/simulate') &&
+      response.request().method() === 'POST',
+    { timeout: 90000 },
+  );
   await page.getByRole('button', { name: 'Giả lập thành công', exact: true }).click();
+  const settled = await settlement;
+  expect(settled.status()).toBe(200);
   await expect(page).toHaveURL(/tickets\//, { timeout: 60000 });
+  // The document navigation discards the browser's old response body; read durable API state.
+  expect((await (await request.get('/api/payments/' + paymentId)).json()).status).toBe('SUCCEEDED');
   await expect(page.getByAltText('Mã QR xác thực vé')).toBeVisible();
   const [download] = await Promise.all([
     page.waitForEvent('download'),

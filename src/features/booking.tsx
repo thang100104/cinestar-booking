@@ -20,6 +20,7 @@ import { Dialog } from '@/components/ui/dialog';
 import { ErrorState, Loading } from '@/components/ui/states';
 import { api, post } from '@/lib/client';
 import { dateTime, money } from '@/lib/utils';
+import { canSelectSeat, remainingHoldSeconds } from '@/lib/booking-state';
 type Hold = { id: string; expiresAt: string };
 export function Progress({ step }: { step: number }) {
   return (
@@ -85,10 +86,7 @@ export function Booking({ id }: { id: string }) {
   useEffect(() => {
     if (!hold) return;
     const tick = () => {
-      const left = Math.max(
-        0,
-        Math.floor((new Date(hold.expiresAt).getTime() - Date.now()) / 1000),
-      );
+      const left = remainingHoldSeconds(hold.expiresAt);
       setRemaining(left);
       if (!left) {
         setHold(null);
@@ -133,7 +131,7 @@ export function Booking({ id }: { id: string }) {
   const rows = Object.groupBy(seats, (s) => s.seat.row);
   const toggle = (seat: SeatMap['seats'][number]) => {
     if (stage !== 2) return;
-    if (seat.status !== 'AVAILABLE' && !(seat.status === 'HELD' && seat.owned)) return;
+    if (!canSelectSeat(seat.status, seat.owned)) return;
     setSelected((s) =>
       s.includes(seat.seatId)
         ? s.filter((v) => v !== seat.seatId)
@@ -239,7 +237,7 @@ export function Booking({ id }: { id: string }) {
                           title={`${row}${s.seat.number} · ${s.seat.seatType.name} · ${money(s.price)}`}
                           aria-label={`Ghế ${row}${s.seat.number}, ${s.seat.seatType.name}, ${money(s.price)}, ${s.status}`}
                           aria-pressed={selected.includes(s.seatId)}
-                          disabled={s.status !== 'AVAILABLE' && !(s.status === 'HELD' && s.owned)}
+                          disabled={!canSelectSeat(s.status, s.owned)}
                           className={`seat ${cls} ${s.status === 'BOOKED' ? 'booked' : s.status === 'HELD' && !s.owned ? 'held' : s.status === 'DISABLED' ? 'disabled' : ''} ${selected.includes(s.seatId) ? 'selected' : ''}`}
                           onClick={() => toggle(s)}
                         >

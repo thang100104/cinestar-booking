@@ -52,6 +52,8 @@ npm run build
 
 Xem kết quả thực tế và giới hạn hiện tại trong [PROJECT_STATUS](docs/PROJECT_STATUS.md), không coi danh sách chức năng là xác nhận đã nghiệm thu.
 
+Đợt đối chiếu bắt buộc FR01–FR23: [bảng chức năng](docs/FUNCTIONAL_REQUIREMENTS.md), [báo cáo kiểm thử](docs/TEST_REPORT.md), [ma trận truy vết](docs/REQUIREMENTS_TRACEABILITY_MATRIX.md). Các chức năng mở rộng và phần chưa nghiệm thu merchant được ghi riêng.
+
 ## Tài liệu
 
 [Kiến trúc](docs/ARCHITECTURE.md) · [Database/ERD](docs/ERD.md) · [REST API](docs/API.md) · [Use Case](docs/USE_CASE.md) · [Cài đặt](docs/INSTALLATION.md) · [Kiểm thử](docs/TESTING.md) · [Triển khai](docs/DEPLOYMENT.md) · [Nguồn ảnh](docs/ASSETS.md)

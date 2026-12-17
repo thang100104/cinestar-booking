@@ -1,5 +1,20 @@
 # Trạng thái CineStar
 
+## Đối chiếu FR01–FR23 ngày 03–17/12/2026
+
+**22/23 FR Hoàn thành; FR14 Chưa hoàn thiện ở mức nghiệm thu merchant bên ngoài.** Đã đối chiếu source/UI/API/MySQL/Prisma; bổ sung bù lỗi phát hành vé, đồng bộ payment khi nhả/đổi/hủy ghế, timeline, countdown và phân trang/lọc server lịch sử đặt vé. Vòng cuối: lint không warning, typecheck, **75/75 Vitest (31 Unit + 44 Integration MySQL thật), 14/14 E2E (0 retry/skip/flaky), production build và smoke đều đạt**. Các vòng E2E lỗi/gián đoạn được ghi trung thực trong TEST_REPORT.
+
+- Bổ sung FR19: lỗi tạo vé rollback transaction bán ghế/điểm/promo, sau đó ghi nhận xác nhận tiền vào REFUND_PENDING và đúng một Refund dưới khóa suất. Không phát hành vé sau khi đã nhả ghế. Trigger lỗi MySQL chỉ nằm trong DB test, tự dọn, không có hook lỗi production.
+- FR20: UI phân trang 10 đơn, lọc trạng thái tại server, không giới hạn lịch sử ở 100 đơn trên UI; Integration và E2E kiểm chứng 11 đơn trên hai trang, ownership và mobile 390px.
+- FR12/FR13/FR23: account/bookings cũng đồng bộ hết hạn, nhả/đổi/hủy hold đóng payment cũ ở mọi provider; log trạng thái bền vững trong transaction; chủ đơn xem được timeline đã lọc metadata.
+- Khóa phòng khi sửa/tắt để tránh cạnh tranh với tạo suất; bảo vệ rạp đã xóa và phim archived khi đặt/lập lịch. Không đổi Schema hoặc SQL migration đã áp dụng.
+- DB chính giữ nguyên dữ liệu; đã khởi động lại MySQL và website cổng 2006. Kiểm tra chỉ đọc: 42 bảng nghiệp vụ + lịch sử migration, checksum hai migration đúng, 0 PAID thiếu vé, 0 BOOKED thiếu bookingId. QR cá nhân vẫn STATIC/nguyên byte/MIME và guard Admin 401.
+- Chưa có merchant VNPay/MoMo; VietQR vẫn duyệt tay, mock chỉ development, SePay/payOS chưa có webhook tự động. Chưa nghiệm thu tiền thật, SMTP, camera vật lý, native Windows hoặc tải lớn.
+
+Tài liệu: [FUNCTIONAL_REQUIREMENTS](FUNCTIONAL_REQUIREMENTS.md), [TEST_REPORT](TEST_REPORT.md), [REQUIREMENTS_TRACEABILITY_MATRIX](REQUIREMENTS_TRACEABILITY_MATRIX.md). Mẫu số bắt buộc giữ **23**, phần mở rộng không cộng vào số FR.
+
+## Lịch sử kiểm chứng trước đợt FR
+
 Cập nhật **01/12/2026** (Asia/Ho_Chi_Minh).
 
 Ngày 01/12: đã bật QR ngân hàng cá nhân từ `public/images/payment-qr.png` trong Database chính, chế độ STATIC. Lint/typecheck, 46 test, 7 E2E và build production đã đạt lại sau khi sửa điều hướng mock và polling chồng yêu cầu. Production smoke đạt với VietQR đã bật. Đã khởi động lại website tại **http://localhost:2006**, xác nhận HTTP 200, MySQL connected, ảnh QR nguyên byte/MIME JPEG và API cấu hình yêu cầu Admin; kiểm tra giao diện Admin xác nhận cấu hình còn lưu và ảnh tải thành công.

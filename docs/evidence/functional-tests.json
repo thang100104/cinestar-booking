@@ -1,0 +1,583 @@
+{
+  "generatedAt": "2026-12-17T01:55:10.709Z",
+  "runtime": {
+    "platform": "darwin",
+    "arch": "x64",
+    "node": "v24.21.0",
+    "database": "MySQL cinestar_test",
+    "timezone": "Asia/Ho_Chi_Minh"
+  },
+  "sourceDigest": {
+    "algorithm": "sha256",
+    "value": "7d2f7905ab792caafd04af6579e53fb7d0e281c579901143caa961c935afa5eb",
+    "files": 97
+  },
+  "checks": {
+    "lint": {
+      "exitCode": 0,
+      "completedAt": "2026-12-09T03:32:45.035Z"
+    },
+    "typecheck": {
+      "exitCode": 0,
+      "completedAt": "2026-12-09T03:36:59.847Z"
+    },
+    "build": {
+      "exitCode": 0,
+      "completedAt": "2026-12-09T03:38:23.782Z"
+    }
+  },
+  "unitIntegration": {
+    "total": 75,
+    "passed": 75,
+    "failed": 0,
+    "cases": [
+      {
+        "file": "tests/integration.test.ts",
+        "title": "Giữ ghế MySQL Hai khách tranh cùng ghế: chỉ một người thành công",
+        "status": "passed",
+        "durationMs": 131.2987949999997
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "Giữ ghế MySQL Tự giải phóng sau hết hạn",
+        "status": "passed",
+        "durationMs": 136.08675900000026
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "Giữ ghế MySQL Không cho khách khác dùng hoặc giải phóng lượt giữ",
+        "status": "passed",
+        "durationMs": 73.77692100000013
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "Giữ ghế MySQL Từ chối ghế ngoài phòng và ghế không khả dụng",
+        "status": "passed",
+        "durationMs": 142.8279889999999
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "Giữ ghế MySQL Giải phóng khi chủ sở hữu hủy giữ",
+        "status": "passed",
+        "durationMs": 116.39677100000017
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "Giá, khuyến mãi và thanh toán Tính giá ghế, combo và khuyến mãi tại server",
+        "status": "passed",
+        "durationMs": 222.08088099999986
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "Giá, khuyến mãi và thanh toán Giới hạn khuyến mãi an toàn khi hai đơn cạnh tranh",
+        "status": "passed",
+        "durationMs": 238.94254
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "Giá, khuyến mãi và thanh toán Thanh toán thành công và callback lặp không phát hành vé / cộng điểm trùng",
+        "status": "passed",
+        "durationMs": 297.6686030000001
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "Giá, khuyến mãi và thanh toán Sai số tiền không xác nhận đơn",
+        "status": "passed",
+        "durationMs": 146.14297599999963
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "Giá, khuyến mãi và thanh toán Thanh toán thất bại không tạo vé và có thể thử lại",
+        "status": "passed",
+        "durationMs": 199.16636900000003
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "Giá, khuyến mãi và thanh toán Thanh toán đến sau hết hạn chuyển đối soát, không bán lại ghế",
+        "status": "passed",
+        "durationMs": 289.57035399999995
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "Giá, khuyến mãi và thanh toán Hủy vé trả ghế và chuyển hoàn tiền; chặn hủy lần hai",
+        "status": "passed",
+        "durationMs": 397.90539999999964
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "QR và phân công rạp Chỉ check-in một lần kể cả hai yêu cầu đồng thời",
+        "status": "passed",
+        "durationMs": 287.40554500000053
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "QR và phân công rạp Chặn nhân viên rạp khác và QR bị sửa",
+        "status": "passed",
+        "durationMs": 256.1554070000002
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "Quản trị và lịch chiếu Không tạo suất trùng cả thời gian dọn phòng",
+        "status": "passed",
+        "durationMs": 61.56282899999951
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "Quản trị và lịch chiếu Hai admin tạo suất cùng lúc: chỉ một suất được tạo",
+        "status": "passed",
+        "durationMs": 62.932746999999836
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "Quản trị và lịch chiếu CRUD phim và audit có dữ liệu thật",
+        "status": "passed",
+        "durationMs": 78.4871720000001
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "Quản trị và lịch chiếu Dashboard tổng hợp từ DB",
+        "status": "passed",
+        "durationMs": 113.37830500000018
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "Bảo toàn cấu hình phim và thanh toán hết hạn Không đổi thời lượng phim khi đã có suất chiếu tương lai",
+        "status": "passed",
+        "durationMs": 57.21041100000002
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "Bảo toàn cấu hình phim và thanh toán hết hạn Payment hết hạn vẫn tiếp nhận tiền muộn vào đối soát một lần",
+        "status": "passed",
+        "durationMs": 337.3234970000003
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "Rate limit đồng thời Không vượt giới hạn khi reset cửa sổ và nhiều yêu cầu cùng đến",
+        "status": "passed",
+        "durationMs": 70.13054700000066
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "Chuyển khoản ngân hàng VietQR trên MySQL Lưu snapshot ngân hàng/số tiền server, tham chiếu riêng và không kéo dài thời gian giữ",
+        "status": "passed",
+        "durationMs": 453.6272850000005
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "Chuyển khoản ngân hàng VietQR trên MySQL Khách không được cấu hình/nghiệm thu hoặc xem/gửi yêu cầu cho đơn người khác",
+        "status": "passed",
+        "durationMs": 323.0343750000002
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "Chuyển khoản ngân hàng VietQR trên MySQL Báo đã chuyển/biên lai vẫn PENDING, không có vé, ghế chưa BOOKED",
+        "status": "passed",
+        "durationMs": 236.21718099999998
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "Chuyển khoản ngân hàng VietQR trên MySQL Admin xác nhận đúng tiền tạo đúng một vé khi hai yêu cầu cạnh tranh",
+        "status": "passed",
+        "durationMs": 484.9840400000003
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "Chuyển khoản ngân hàng VietQR trên MySQL Không tái sử dụng mã giao dịch ngân hàng để xác nhận đơn khác",
+        "status": "passed",
+        "durationMs": 740.0458410000001
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "Chuyển khoản ngân hàng VietQR trên MySQL Hết 10 phút khi polling giải phóng ghế; Admin xác nhận tiền muộn chỉ tạo hoàn tiền",
+        "status": "passed",
+        "durationMs": 614.4733819999992
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "Chuyển khoản ngân hàng VietQR trên MySQL Admin từ chối -> FAILED không tạo vé; thử lại có tham chiếu mới",
+        "status": "passed",
+        "durationMs": 908.0059499999988
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "Chuyển khoản ngân hàng VietQR trên MySQL Hủy đơn đang chờ đóng thanh toán; tiền xác nhận sau hủy chỉ hoàn, không cấp vé",
+        "status": "passed",
+        "durationMs": 631.8169980000002
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "Chuyển khoản ngân hàng VietQR trên MySQL Không tạo giao dịch mới khi VietQR bị tắt",
+        "status": "passed",
+        "durationMs": 351.66969300000164
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "FR01–FR23: bằng chứng bổ sung trên MySQL thật FR20: phân trang toàn bộ lịch sử, lọc ở server và không lẫn đơn khách khác",
+        "status": "passed",
+        "durationMs": 1726.3492890000016
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "FR01–FR23: bằng chứng bổ sung trên MySQL thật FR02: CRUD phòng, không sửa/xóa phòng có suất tương lai",
+        "status": "passed",
+        "durationMs": 140.30226200000106
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "FR01–FR23: bằng chứng bổ sung trên MySQL thật FR03: sửa suất tạo lại inventory; không sửa/xóa khi ghế đang giữ",
+        "status": "passed",
+        "durationMs": 339.67593599999964
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "FR01–FR23: bằng chứng bổ sung trên MySQL thật FR04 FR07: thêm/sửa/tắt ghế đồng bộ inventory, chống trùng tọa độ",
+        "status": "passed",
+        "durationMs": 383.84966499999973
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "FR01–FR23: bằng chứng bổ sung trên MySQL thật FR05 FR06: danh sách/chi tiết/lịch chiếu dùng đúng phim, rạp, ngày từ DB",
+        "status": "passed",
+        "durationMs": 206.20273100000122
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "FR01–FR23: bằng chứng bổ sung trên MySQL thật FR09 FR10 FR11: giữ đúng 10 phút, tạo đơn/payment lặp không kéo dài hạn",
+        "status": "passed",
+        "durationMs": 182.18161599999985
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "FR01–FR23: bằng chứng bổ sung trên MySQL thật FR12 FR13 FR20 FR22 FR23: xem lịch sử cũng đồng bộ hết hạn, audit chỉ một lần",
+        "status": "passed",
+        "durationMs": 234.9645670000009
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "FR01–FR23: bằng chứng bổ sung trên MySQL thật FR13 FR18: giải phóng/đổi ghế đóng payment cũ, tiền đến sau chỉ hoàn",
+        "status": "passed",
+        "durationMs": 476.60563999999977
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "FR01–FR23: bằng chứng bổ sung trên MySQL thật FR18: lỗi tạo đơn rollback toàn bộ chi tiết, giữ nguyên hold cho lần thử lại",
+        "status": "passed",
+        "durationMs": 137.32572699999946
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "FR01–FR23: bằng chứng bổ sung trên MySQL thật FR17 FR21: chỉ chủ sở hữu/Admin xem vé; QR và dữ liệu khớp DB",
+        "status": "passed",
+        "durationMs": 363.2490280000002
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "FR01–FR23: bằng chứng bổ sung trên MySQL thật FR18 FR19: MySQL từ chối INSERT vé sau xác nhận tiền -> rollback bán ghế/điểm, ghi hoàn tiền đúng một lần",
+        "status": "passed",
+        "durationMs": 536.1480140000003
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "FR01–FR23: bằng chứng bổ sung trên MySQL thật FR19: cấu hình ký QR không hợp lệ không commit vé không thể sử dụng",
+        "status": "passed",
+        "durationMs": 248.1392219999998
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "FR01–FR23: bằng chứng bổ sung trên MySQL thật FR15 FR18: thành công đến sau hủy mock cũng ghi nhận tiền và đối soát",
+        "status": "passed",
+        "durationMs": 260.54350499999964
+      },
+      {
+        "file": "tests/integration.test.ts",
+        "title": "FR01–FR23: bằng chứng bổ sung trên MySQL thật FR22 FR23: timeline ghi sự kiện bền vững, không trả actor/metadata riêng tư",
+        "status": "passed",
+        "durationMs": 333.2235120000005
+      },
+      {
+        "file": "tests/pricing.test.ts",
+        "title": "Giá và validation Tính phụ thu ghế bằng số nguyên VNĐ",
+        "status": "passed",
+        "durationMs": 9.710109999999986
+      },
+      {
+        "file": "tests/pricing.test.ts",
+        "title": "Giá và validation Giảm phần trăm có trần",
+        "status": "passed",
+        "durationMs": 51.01161999999999
+      },
+      {
+        "file": "tests/pricing.test.ts",
+        "title": "Giá và validation Không giảm vượt giá trị đơn",
+        "status": "passed",
+        "durationMs": 0.7735580000000937
+      },
+      {
+        "file": "tests/pricing.test.ts",
+        "title": "Giá và validation Từ chối đơn dưới tối thiểu, mã tắt và hết hạn",
+        "status": "passed",
+        "durationMs": 6.030516000000034
+      },
+      {
+        "file": "tests/pricing.test.ts",
+        "title": "Giá và validation Từ chối ghế hoặc combo trùng lặp",
+        "status": "passed",
+        "durationMs": 8.95275700000002
+      },
+      {
+        "file": "tests/pricing.test.ts",
+        "title": "Giá và validation Đăng ký bắt buộc mật khẩu đủ dài",
+        "status": "passed",
+        "durationMs": 4.098547999999937
+      },
+      {
+        "file": "tests/pricing.test.ts",
+        "title": "Chữ ký QR được ký và chống sửa đổi",
+        "status": "passed",
+        "durationMs": 5.173340999999937
+      },
+      {
+        "file": "tests/pricing.test.ts",
+        "title": "Chữ ký VNPay kiểm tra checksum, merchant và số tiền",
+        "status": "passed",
+        "durationMs": 2.7179089999999633
+      },
+      {
+        "file": "tests/pricing.test.ts",
+        "title": "Chữ ký MoMo từ chối chữ ký giả",
+        "status": "passed",
+        "durationMs": 2.0684819999999036
+      },
+      {
+        "file": "tests/pricing.test.ts",
+        "title": "Cách ly thanh toán phát triển Production luôn vô hiệu hóa mock",
+        "status": "passed",
+        "durationMs": 2.086257999999816
+      },
+      {
+        "file": "tests/pricing.test.ts",
+        "title": "Giới hạn bcrypt theo byte Không nhận mật khẩu Unicode vượt 72 byte để tránh cắt ngầm",
+        "status": "passed",
+        "durationMs": 1.3057420000000093
+      },
+      {
+        "file": "tests/requirements.test.ts",
+        "title": "FR01–FR06: validation cấu hình và truy vấn FR01: phim không nhận thời lượng, độ tuổi hoặc trailer sai",
+        "status": "passed",
+        "durationMs": 12.74087899999995
+      },
+      {
+        "file": "tests/requirements.test.ts",
+        "title": "FR01–FR06: validation cấu hình và truy vấn FR02: giới hạn thời gian dọn phòng và bắt buộc rạp",
+        "status": "passed",
+        "durationMs": 3.7467269999999644
+      },
+      {
+        "file": "tests/requirements.test.ts",
+        "title": "FR01–FR06: validation cấu hình và truy vấn FR03: suất chiếu từ chối ngày và giá không hợp lệ",
+        "status": "passed",
+        "durationMs": 1.993741
+      },
+      {
+        "file": "tests/requirements.test.ts",
+        "title": "FR01–FR06: validation cấu hình và truy vấn FR04: tọa độ sơ đồ ghế phải hợp lệ",
+        "status": "passed",
+        "durationMs": 2.4848230000000058
+      },
+      {
+        "file": "tests/requirements.test.ts",
+        "title": "FR01–FR06: validation cấu hình và truy vấn FR05 FR06: chặn phân trang và chuỗi tìm kiếm quá giới hạn",
+        "status": "passed",
+        "durationMs": 4.353276000000051
+      },
+      {
+        "file": "tests/requirements.test.ts",
+        "title": "FR07–FR13 FR16: lựa chọn và đồng hồ giữ ghế FR07 FR08 FR16: ghế AVAILABLE, owned=false có thể chọn=true",
+        "status": "passed",
+        "durationMs": 0.8043059999999969
+      },
+      {
+        "file": "tests/requirements.test.ts",
+        "title": "FR07–FR13 FR16: lựa chọn và đồng hồ giữ ghế FR07 FR08 FR16: ghế HELD, owned=true có thể chọn=true",
+        "status": "passed",
+        "durationMs": 0.4211159999999836
+      },
+      {
+        "file": "tests/requirements.test.ts",
+        "title": "FR07–FR13 FR16: lựa chọn và đồng hồ giữ ghế FR07 FR08 FR16: ghế HELD, owned=false có thể chọn=false",
+        "status": "passed",
+        "durationMs": 0.40045099999997547
+      },
+      {
+        "file": "tests/requirements.test.ts",
+        "title": "FR07–FR13 FR16: lựa chọn và đồng hồ giữ ghế FR07 FR08 FR16: ghế BOOKED, owned=true có thể chọn=false",
+        "status": "passed",
+        "durationMs": 0.5008719999999585
+      },
+      {
+        "file": "tests/requirements.test.ts",
+        "title": "FR07–FR13 FR16: lựa chọn và đồng hồ giữ ghế FR07 FR08 FR16: ghế DISABLED, owned=true có thể chọn=false",
+        "status": "passed",
+        "durationMs": 0.7046480000000201
+      },
+      {
+        "file": "tests/requirements.test.ts",
+        "title": "FR07–FR13 FR16: lựa chọn và đồng hồ giữ ghế FR07 FR08 FR16: ghế UNKNOWN, owned=true có thể chọn=false",
+        "status": "passed",
+        "durationMs": 0.3142240000000811
+      },
+      {
+        "file": "tests/requirements.test.ts",
+        "title": "FR07–FR13 FR16: lựa chọn và đồng hồ giữ ghế FR08 FR09: chỉ 1–8 ghế khác nhau",
+        "status": "passed",
+        "durationMs": 2.0849739999999883
+      },
+      {
+        "file": "tests/requirements.test.ts",
+        "title": "FR07–FR13 FR16: lựa chọn và đồng hồ giữ ghế FR10: combo không thể âm hoặc lặp để làm sai số tiền server",
+        "status": "passed",
+        "durationMs": 2.2443100000000413
+      },
+      {
+        "file": "tests/requirements.test.ts",
+        "title": "FR07–FR13 FR16: lựa chọn và đồng hồ giữ ghế FR09 FR11 FR12 FR13: countdown đúng 10 phút, về 0 ở hạn và không âm",
+        "status": "passed",
+        "durationMs": 3.101447999999891
+      },
+      {
+        "file": "tests/requirements.test.ts",
+        "title": "FR18 FR19 FR22 FR23: thông điệp đối soát Timeline hiển thị lỗi phát hành vé, không đưa metadata hoặc mã sự kiện lạ vào HTML",
+        "status": "passed",
+        "durationMs": 64.1515159999999
+      },
+      {
+        "file": "tests/vietqr.test.ts",
+        "title": "VietQR TLV và validation Giới hạn cả body chunked không có Content-Length và chặn ảnh giả mạo",
+        "status": "passed",
+        "durationMs": 34.98524299999997
+      },
+      {
+        "file": "tests/vietqr.test.ts",
+        "title": "VietQR TLV và validation CRC16/CCITT-FALSE đúng vector chuẩn và payload VietQR công bố",
+        "status": "passed",
+        "durationMs": 0.9441249999999854
+      },
+      {
+        "file": "tests/vietqr.test.ts",
+        "title": "VietQR TLV và validation QR chứa BIN, số tài khoản, số tiền VNĐ và tham chiếu đơn; CRC bao gồm tag 6304",
+        "status": "passed",
+        "durationMs": 2.4441929999999275
+      },
+      {
+        "file": "tests/vietqr.test.ts",
+        "title": "VietQR TLV và validation Từ chối tiền thập phân, số âm, BIN/tài khoản/nội dung sai",
+        "status": "passed",
+        "durationMs": 1.5128760000000057
+      },
+      {
+        "file": "tests/vietqr.test.ts",
+        "title": "VietQR TLV và validation QR cố định phải có ảnh nội bộ; xác nhận phải khai báo đã đối chiếu sao kê",
+        "status": "passed",
+        "durationMs": 6.459833000000003
+      }
+    ]
+  },
+  "e2e": {
+    "total": 14,
+    "passed": 14,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 588549.494,
+    "cases": [
+      {
+        "file": "cinestar.spec.ts",
+        "title": "Trang chủ desktop, tìm kiếm, lịch chiếu và mobile responsive",
+        "status": "expected",
+        "durationMs": 72773
+      },
+      {
+        "file": "cinestar.spec.ts",
+        "title": "Đăng ký, đăng nhập, RBAC, CSRF và IDOR",
+        "status": "expected",
+        "durationMs": 5099
+      },
+      {
+        "file": "cinestar.spec.ts",
+        "title": "Đặt ghế, combo, khuyến mãi, thanh toán và vé QR qua giao diện",
+        "status": "expected",
+        "durationMs": 93167
+      },
+      {
+        "file": "cinestar.spec.ts",
+        "title": "Admin dashboard, CRUD phim, phân trang và CSV",
+        "status": "expected",
+        "durationMs": 40643
+      },
+      {
+        "file": "cinestar.spec.ts",
+        "title": "Staff chỉ thấy rạp phân công, QR giả bị từ chối",
+        "status": "expected",
+        "durationMs": 22618
+      },
+      {
+        "file": "cinestar.spec.ts",
+        "title": "Website localhost:2006 và bố cục desktop/tablet/mobile",
+        "status": "expected",
+        "durationMs": 22429
+      },
+      {
+        "file": "requirements.spec.ts",
+        "title": "FR01 FR02 FR03 FR04 FR05 FR06 FR07: cấu hình phòng/ghế/suất bằng UI và truy vấn danh mục thật",
+        "status": "expected",
+        "durationMs": 61817
+      },
+      {
+        "file": "requirements.spec.ts",
+        "title": "FR08 FR09 FR10 FR11 FR12 FR13 FR15 FR16: hai khách tranh ghế, giải phóng, tiền muộn không chiếm ghế người mới",
+        "status": "expected",
+        "durationMs": 27054
+      },
+      {
+        "file": "requirements.spec.ts",
+        "title": "FR18 FR19 FR20 FR21 FR22 FR23: Admin VietQR đã xác nhận tiền nhưng INSERT vé lỗi, đối soát hoàn tiền và lịch sử UI",
+        "status": "expected",
+        "durationMs": 44735
+      },
+      {
+        "file": "requirements.spec.ts",
+        "title": "FR13 FR18 FR20: khách hủy đơn đã trả tiền qua UI, thu hồi vé/điểm và giữ lịch sử",
+        "status": "expected",
+        "durationMs": 17105
+      },
+      {
+        "file": "requirements.spec.ts",
+        "title": "EXT: QR hợp lệ check-in bằng UI đúng một lần, trạng thái USED lưu MySQL",
+        "status": "expected",
+        "durationMs": 20727
+      },
+      {
+        "file": "requirements.spec.ts",
+        "title": "EXT: CRUD rạp/người dùng/nhân viên/khuyến mãi/combo, quyền và doanh thu DB",
+        "status": "expected",
+        "durationMs": 34031
+      },
+      {
+        "file": "requirements.spec.ts",
+        "title": "FR20: lịch sử có nhiều trang, lọc trạng thái ở server và không mất đơn cũ",
+        "status": "expected",
+        "durationMs": 14955
+      },
+      {
+        "file": "vietqr.spec.ts",
+        "title": "VietQR: cấu hình Admin, biên lai riêng tư, duyệt thủ công, QR tĩnh, thất bại và hết hạn",
+        "status": "expected",
+        "durationMs": 78593
+      }
+    ]
+  },
+  "limits": [
+    "No real money transfer or live merchant/Sandbox bank transaction was performed.",
+    "Native Windows execution, physical camera and SMTP delivery were not verified."
+  ]
+}
