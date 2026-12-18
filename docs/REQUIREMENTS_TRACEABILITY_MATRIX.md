@@ -63,3 +63,16 @@ Unit kiểm tra quy tắc thuần/validation; **Unit không thay thế Integrati
 | FR23 | Timeline/audit tạo/expire/fail/success/refund bền vững, không lộ metadata riêng tư        | U5                        | I3/I5/I8          | E5/E6/E7          | Đạt U/I/E                                                                             |
 
 E9/E10/E11 cùng các kiểm thử đăng ký/login, quyền và QR chỉ là bằng chứng chức năng mở rộng/hồi quy; không tạo thêm FR hoặc cộng vào mẫu số 23.
+
+## Chức năng mở rộng: AI đề xuất lịch chiếu (17/12/2026)
+
+Không cộng nhóm này vào 23 FR bắt buộc.
+
+| Phạm vi                                                                       | Source/API                                                                                                 | Database                                                  | Bằng chứng kiểm thử                                                                                                                         |
+| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Phân tích nhu cầu bằng Responses và kiểm tra dữ liệu đầu ra                   | `src/services/schedule-ai.ts`                                                                              | Dữ liệu tổng hợp từ showtimes/bookings/showtime_seats     | `tests/showtime-ai.test.ts`: schema, thiếu key, refusal, incomplete, giới hạn provider, phạm vi phim/giờ                                    |
+| Xếp lịch theo múi giờ, ngày phát hành, lead time, vệ sinh phòng và giá server | `src/lib/showtime-automation.ts`                                                                           | Đọc phim/phòng/lịch thật                                  | `tests/showtime-ai.test.ts`: ngày Việt Nam, giá nguyên, xung đột lịch và đề xuất                                                            |
+| Cấu hình Admin, lưu đề xuất, lease, giới hạn lặp                              | `/api/admin/showtime-automation`, `src/services/showtime-automation.ts`, `src/services/showtime-worker.ts` | showtime_automation, showtime_proposals, audit_logs       | `tests/showtime-automation.test.ts`: RBAC, aggregate input, pending block, lease release, auto disabled                                     |
+| Duyệt/từ chối, transaction, idempotency, rollback, phiên bản                  | `/admin/showtime-automation`, `/api/admin/showtime-proposals/:id/approve`, `/reject`                       | showtimes, showtime_seats, showtime_proposals, audit_logs | Integration: duyệt đồng thời, rollback cả nhóm, cấu hình đổi, từ chối; E2E: đề xuất fixture → Admin duyệt/từ chối, inventory thật và mobile |
+
+Gọi OpenAI thực tế và lịch nền với tài khoản nhà cung cấp chưa được nghiệm thu khi máy chưa cấu hình key/model. Xem [AI_SHOWTIMES](AI_SHOWTIMES.md).

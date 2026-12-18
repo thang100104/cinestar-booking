@@ -1,5 +1,18 @@
 # Trạng thái CineStar
 
+## AI đề xuất lịch chiếu — 17/12/2026
+
+Đã bổ sung luồng **OpenAI phân tích nhu cầu → đề xuất lưu MySQL → Admin duyệt/từ chối → công bố suất và tạo kho ghế trong transaction**. AI không tự công bố lịch và không tác động xác nhận thanh toán hoặc phát hành vé. Trang Admin: `/admin/showtime-automation`; hướng dẫn tại [AI_SHOWTIMES](AI_SHOWTIMES.md).
+
+- Cấu hình phòng/phim, khung giờ, giá nguyên VNĐ, lead time và horizon 1–30 ngày lưu DB, API chỉ Admin. Hai migration cộng thêm đã áp dụng trên DB chính/test; không reset/seed lại DB chính.
+- Tác vụ nền tạo đề xuất khi bật, thành công chờ 24 giờ, lỗi thử lại sau 1 giờ, pending ngăn gọi lặp; lease MySQL chống chạy đồng thời. Server Node phải tiếp tục hoạt động. Mặc định tắt.
+- Duyệt kiểm tra lại quyền, revision, phim/phòng, ngày phát hành, lead time và lịch kể cả suất bị tắt; cả nhóm rollback khi xung đột, duyệt lặp không tạo trùng. Đề xuất chờ luôn được ưu tiên trước lịch sử gần nhất.
+- **100/100 Vitest đạt (45 Unit + 55 Integration MySQL), 15/15 E2E đạt (0 retry/skip/flaky, 8,1 phút)**; lint, typecheck, production build, production smoke và QR cá nhân đều đạt. Đã sửa lỗi khóa duyệt đồng thời và tràn nút trên mobile qua kiểm thử.
+- Website **http://localhost:2006** đang chạy bản production cuối, MySQL thật connected; QR cá nhân STATIC/nguyên byte/MIME, API Admin được bảo vệ. DB chính có 45 bảng gồm lịch sử migration, 4 migration đã áp dụng, 0 PAID thiếu vé, 0 BOOKED thiếu bookingId; AI tắt và chưa tạo đề xuất/suất nào trên DB chính.
+- **Chưa nghiệm thu OpenAI thật:** máy chưa cấu hình `OPENAI_API_KEY`/`OPENAI_SCHEDULE_MODEL`. Test adapter giả lập phản hồi provider; Integration dùng MySQL test, E2E dùng đề xuất tổng hợp để kiểm tra duyệt và inventory thật. Không coi fixture là phân tích AI thật hoặc dữ liệu dự báo đã nghiệm thu.
+
+Bằng chứng máy đọc được: [ai-showtime-tests.json](evidence/ai-showtime-tests.json); chi tiết vòng lỗi và sửa trong [TEST_REPORT](TEST_REPORT.md). FR bắt buộc vẫn **22/23**, FR14 còn nghiệm thu merchant bên ngoài; AI là chức năng mở rộng. Chưa nghiệm thu native Windows, tiền thật, SMTP hoặc camera vật lý.
+
 ## Đối chiếu FR01–FR23 ngày 03–17/12/2026
 
 **22/23 FR Hoàn thành; FR14 Chưa hoàn thiện ở mức nghiệm thu merchant bên ngoài.** Đã đối chiếu source/UI/API/MySQL/Prisma; bổ sung bù lỗi phát hành vé, đồng bộ payment khi nhả/đổi/hủy ghế, timeline, countdown và phân trang/lọc server lịch sử đặt vé. Vòng cuối: lint không warning, typecheck, **75/75 Vitest (31 Unit + 44 Integration MySQL thật), 14/14 E2E (0 retry/skip/flaky), production build và smoke đều đạt**. Các vòng E2E lỗi/gián đoạn được ghi trung thực trong TEST_REPORT.

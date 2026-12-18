@@ -1,5 +1,30 @@
 # Báo cáo kiểm thử CineStar
 
+## Bổ sung AI đề xuất lịch chiếu — 17/12/2026
+
+| Kiểm tra                 | Kết quả cuối                                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `npm run lint`           | Đạt, không warning source                                                                              |
+| `npm run typecheck`      | Đạt                                                                                                    |
+| `npm test`               | **100/100**: 45 Unit và 55 Integration trên MySQL `cinestar_test`                                      |
+| `npm run test:e2e`       | **15/15**, 0 retry/skip/flaky; 8,1 phút; gồm website chính cổng 2006                                   |
+| `npm run build`          | Đạt; artifact có module AI và CSS sửa responsive                                                       |
+| Production smoke         | HTTP 200, DB connected, mock tắt, CSP đúng, API Admin 401                                              |
+| VietQR cá nhân cổng 2006 | Bật STATIC, ảnh nguyên byte/MIME JPEG, API cấu hình 401                                                |
+| Database chính           | 45 bảng, 4 migration, 0 PAID thiếu vé, 0 BOOKED thiếu bookingId; AI mặc định tắt, không tạo lịch chính |
+| Quét source              | Không phát hiện bí mật; env, QR cá nhân, receipts và runtime vẫn bị Git ignore                         |
+| OpenAI thực tế           | **Chưa kiểm thử**: chưa cấu hình key/model; không có lời gọi provider thật trong các bài test          |
+
+14 Unit mới kiểm tra múi giờ/lead time/giá nguyên, ngày phát hành, xung đột vệ sinh phòng, đề xuất tự trùng, Responses strict schema/store:false, dữ liệu tổng hợp, thiếu key, refusal/incomplete, phạm vi phim/giờ, phản hồi lặp và HTTP 429. 11 Integration mới kiểm tra quyền Admin, proposal không tự tạo lịch, duyệt đồng thời/idempotency, rollback cả nhóm, revision, từ chối, nhả lease khi lỗi AI, lịch nền 24 giờ, hai generator tranh lease, đổi cấu hình khi AI đang chạy và pending không bị che bởi hơn 100 lịch sử mới hơn.
+
+E2E AI dùng **fixture rõ nhãn** trong database test: chưa duyệt không có showtime; duyệt tạo đúng giá và kho ghế; gửi lại không trùng; từ chối lưu lý do và không tạo lịch; kiểm tra 401/403 và mobile 390px. Không có hook giả lập AI trong production. Lịch nền với provider thật, chất lượng dự báo, native Windows và dịch vụ ngoài chưa được nghiệm thu.
+
+Các vòng trước không tính là đạt: focused E2E đầu lỗi chia sẻ cookie trong test; vòng tiếp theo phát hiện tràn nút mobile và đã sửa CSS; vòng full trước đạt 14/15 nhưng smoke cổng 2006 lỗi vì server tạm dừng khi build. Sau phiên gián đoạn MySQL đã dừng, smoke ban đầu chưa kết nối được; khởi động lại bằng dữ liệu hiện có rồi kiểm tra lại đạt. Vòng full cuối **15/15** không retry. Log/trace riêng tư nằm trong `.runtime`/`test-results`, không đưa lên Git.
+
+Bằng chứng: [ai-showtime-tests.json](evidence/ai-showtime-tests.json), [hướng dẫn AI](AI_SHOWTIMES.md), [ma trận mở rộng](REQUIREMENTS_TRACEABILITY_MATRIX.md). Không đổi kết luận **22/23 FR** hoặc coi AI là FR24.
+
+## Đợt FR01–FR23 trước khi bổ sung AI
+
 Đợt kiểm tra **03–17/12/2026** (Asia/Ho_Chi_Minh). Phạm vi bắt buộc: FR01–FR23, giữ nguyên mã/tên yêu cầu. Chức năng mở rộng không cộng vào mẫu số 23.
 
 **Kết quả: 22/23 FR Hoàn thành; FR14 Chưa hoàn thiện ở mức nghiệm thu merchant bên ngoài.** 75/75 Unit/Integration và 14/14 E2E đạt trên source cuối; không dùng retry, không skip. Các giới hạn bên ngoài được giữ rõ trong báo cáo.

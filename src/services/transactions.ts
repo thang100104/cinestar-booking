@@ -9,7 +9,11 @@ export async function transaction<T>(fn: (tx: Prisma.TransactionClient) => Promi
         timeout: 20000,
       });
     } catch (e) {
-      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2034' && attempt < 3)
+      if (
+        e instanceof Prisma.PrismaClientKnownRequestError &&
+        (e.code === 'P2034' || (e.code === 'P2010' && String(e.meta?.code) === '1213')) &&
+        attempt < 3
+      )
         continue;
       throw e;
     }

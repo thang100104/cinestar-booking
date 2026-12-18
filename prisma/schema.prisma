@@ -687,6 +687,49 @@ model AuditLog {
   @@map("audit_logs")
 }
 
+model ShowtimeAutomation {
+  id             String             @id @default("default") @db.VarChar(32)
+  enabled        Boolean            @default(false)
+  config         Json
+  revision       Int                @default(0)
+  leaseToken     String?            @db.VarChar(36)
+  leaseUntil     DateTime?
+  nextRunAt      DateTime?
+  lastRunAt      DateTime?
+  lastFinishedAt DateTime?
+  lastCreated    Int                @default(0)
+  lastSkipped    Int                @default(0)
+  lastError      String?            @db.VarChar(191)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  proposals      ShowtimeProposal[]
+
+  @@map("showtime_automation")
+}
+
+model ShowtimeProposal {
+  id                  String             @id @default(cuid())
+  automationId        String             @default("default") @db.VarChar(32)
+  automation          ShowtimeAutomation @relation(fields: [automationId], references: [id])
+  configRevision      Int
+  status              String             @default("PENDING") @db.VarChar(16)
+  day                 String             @db.VarChar(10)
+  items               Json
+  analysis            String             @db.Text
+  demand              Json
+  model               String             @db.VarChar(100)
+  createdBy           String?            @db.VarChar(191)
+  reviewedBy          String?            @db.VarChar(191)
+  reviewNote          String?            @db.VarChar(500)
+  reviewedAt          DateTime?
+  approvedShowtimeIds Json?
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+
+  @@index([status, createdAt])
+  @@map("showtime_proposals")
+}
+
 model Setting {
   id        String   @id @default(cuid())
   key       String   @unique

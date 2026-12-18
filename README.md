@@ -34,6 +34,10 @@ Mật khẩu lấy từ **SEED_PASSWORD** trong `.env`. Không hiển thị ho�
 - Tài khoản, lịch sử vé, hủy/đối soát hoàn tiền, yêu thích, đánh giá, điểm và thông báo.
 - Dashboard, CRUD các danh mục, phân công nhân viên, CSV, nhật ký và cấu hình.
 
+## AI đề xuất lịch chiếu
+
+Admin có thể yêu cầu AI phân tích số liệu ghế bán và đề xuất lịch; chỉ công bố sau khi Admin duyệt. Cấu hình OpenAI trong `.env` và xem [hướng dẫn AI lịch chiếu](docs/AI_SHOWTIMES.md). Mặc định tự động tắt; không seed lại DB chính để gia hạn lịch.
+
 ## Kiểm thử
 
 VietQR: vào **Admin → Cài đặt thanh toán**, điền ngân hàng/BIN, chủ tài khoản, số tài khoản và bật chuyển khoản. Chọn QR động hoặc tải ảnh QR cá nhân. Duyệt tại **Admin → Duyệt chuyển khoản** sau khi kiểm tra tiền thực nhận trên sao kê. Bấm “Tôi đã chuyển khoản” không cấp vé. Xem [hướng dẫn VietQR](docs/VIETQR.md).

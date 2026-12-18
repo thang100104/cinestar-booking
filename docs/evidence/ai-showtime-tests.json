@@ -1,0 +1,574 @@
+{
+  "generatedAt": "2026-12-17T14:36:28.316Z",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "sourceSha256": "422febb5939b08b036aa35bc6d855aa9ae466b425b0ec0c3d588f56713ea6fb2",
+  "scope": "AI demand analysis and Admin-approved proposals; FR01–FR23 remain 22/23 complete, external payment acceptance pending",
+  "checks": {
+    "lint": "passed",
+    "typecheck": "passed",
+    "productionBuild": "passed",
+    "productionSmoke": "passed",
+    "personalVietQrSmoke": "passed",
+    "secretScan": "passed"
+  },
+  "vitest": {
+    "total": 100,
+    "passed": 100,
+    "failed": 0,
+    "files": [
+      {
+        "file": "integration.test.ts",
+        "tests": [
+          {
+            "title": "Giữ ghế MySQL Hai khách tranh cùng ghế: chỉ một người thành công",
+            "status": "passed"
+          },
+          {
+            "title": "Giữ ghế MySQL Tự giải phóng sau hết hạn",
+            "status": "passed"
+          },
+          {
+            "title": "Giữ ghế MySQL Không cho khách khác dùng hoặc giải phóng lượt giữ",
+            "status": "passed"
+          },
+          {
+            "title": "Giữ ghế MySQL Từ chối ghế ngoài phòng và ghế không khả dụng",
+            "status": "passed"
+          },
+          {
+            "title": "Giữ ghế MySQL Giải phóng khi chủ sở hữu hủy giữ",
+            "status": "passed"
+          },
+          {
+            "title": "Giá, khuyến mãi và thanh toán Tính giá ghế, combo và khuyến mãi tại server",
+            "status": "passed"
+          },
+          {
+            "title": "Giá, khuyến mãi và thanh toán Giới hạn khuyến mãi an toàn khi hai đơn cạnh tranh",
+            "status": "passed"
+          },
+          {
+            "title": "Giá, khuyến mãi và thanh toán Thanh toán thành công và callback lặp không phát hành vé / cộng điểm trùng",
+            "status": "passed"
+          },
+          {
+            "title": "Giá, khuyến mãi và thanh toán Sai số tiền không xác nhận đơn",
+            "status": "passed"
+          },
+          {
+            "title": "Giá, khuyến mãi và thanh toán Thanh toán thất bại không tạo vé và có thể thử lại",
+            "status": "passed"
+          },
+          {
+            "title": "Giá, khuyến mãi và thanh toán Thanh toán đến sau hết hạn chuyển đối soát, không bán lại ghế",
+            "status": "passed"
+          },
+          {
+            "title": "Giá, khuyến mãi và thanh toán Hủy vé trả ghế và chuyển hoàn tiền; chặn hủy lần hai",
+            "status": "passed"
+          },
+          {
+            "title": "QR và phân công rạp Chỉ check-in một lần kể cả hai yêu cầu đồng thời",
+            "status": "passed"
+          },
+          {
+            "title": "QR và phân công rạp Chặn nhân viên rạp khác và QR bị sửa",
+            "status": "passed"
+          },
+          {
+            "title": "Quản trị và lịch chiếu Không tạo suất trùng cả thời gian dọn phòng",
+            "status": "passed"
+          },
+          {
+            "title": "Quản trị và lịch chiếu Hai admin tạo suất cùng lúc: chỉ một suất được tạo",
+            "status": "passed"
+          },
+          {
+            "title": "Quản trị và lịch chiếu CRUD phim và audit có dữ liệu thật",
+            "status": "passed"
+          },
+          {
+            "title": "Quản trị và lịch chiếu Dashboard tổng hợp từ DB",
+            "status": "passed"
+          },
+          {
+            "title": "Bảo toàn cấu hình phim và thanh toán hết hạn Không đổi thời lượng phim khi đã có suất chiếu tương lai",
+            "status": "passed"
+          },
+          {
+            "title": "Bảo toàn cấu hình phim và thanh toán hết hạn Payment hết hạn vẫn tiếp nhận tiền muộn vào đối soát một lần",
+            "status": "passed"
+          },
+          {
+            "title": "Rate limit đồng thời Không vượt giới hạn khi reset cửa sổ và nhiều yêu cầu cùng đến",
+            "status": "passed"
+          },
+          {
+            "title": "Chuyển khoản ngân hàng VietQR trên MySQL Lưu snapshot ngân hàng/số tiền server, tham chiếu riêng và không kéo dài thời gian giữ",
+            "status": "passed"
+          },
+          {
+            "title": "Chuyển khoản ngân hàng VietQR trên MySQL Khách không được cấu hình/nghiệm thu hoặc xem/gửi yêu cầu cho đơn người khác",
+            "status": "passed"
+          },
+          {
+            "title": "Chuyển khoản ngân hàng VietQR trên MySQL Báo đã chuyển/biên lai vẫn PENDING, không có vé, ghế chưa BOOKED",
+            "status": "passed"
+          },
+          {
+            "title": "Chuyển khoản ngân hàng VietQR trên MySQL Admin xác nhận đúng tiền tạo đúng một vé khi hai yêu cầu cạnh tranh",
+            "status": "passed"
+          },
+          {
+            "title": "Chuyển khoản ngân hàng VietQR trên MySQL Không tái sử dụng mã giao dịch ngân hàng để xác nhận đơn khác",
+            "status": "passed"
+          },
+          {
+            "title": "Chuyển khoản ngân hàng VietQR trên MySQL Hết 10 phút khi polling giải phóng ghế; Admin xác nhận tiền muộn chỉ tạo hoàn tiền",
+            "status": "passed"
+          },
+          {
+            "title": "Chuyển khoản ngân hàng VietQR trên MySQL Admin từ chối -> FAILED không tạo vé; thử lại có tham chiếu mới",
+            "status": "passed"
+          },
+          {
+            "title": "Chuyển khoản ngân hàng VietQR trên MySQL Hủy đơn đang chờ đóng thanh toán; tiền xác nhận sau hủy chỉ hoàn, không cấp vé",
+            "status": "passed"
+          },
+          {
+            "title": "Chuyển khoản ngân hàng VietQR trên MySQL Không tạo giao dịch mới khi VietQR bị tắt",
+            "status": "passed"
+          },
+          {
+            "title": "FR01–FR23: bằng chứng bổ sung trên MySQL thật FR20: phân trang toàn bộ lịch sử, lọc ở server và không lẫn đơn khách khác",
+            "status": "passed"
+          },
+          {
+            "title": "FR01–FR23: bằng chứng bổ sung trên MySQL thật FR02: CRUD phòng, không sửa/xóa phòng có suất tương lai",
+            "status": "passed"
+          },
+          {
+            "title": "FR01–FR23: bằng chứng bổ sung trên MySQL thật FR03: sửa suất tạo lại inventory; không sửa/xóa khi ghế đang giữ",
+            "status": "passed"
+          },
+          {
+            "title": "FR01–FR23: bằng chứng bổ sung trên MySQL thật FR04 FR07: thêm/sửa/tắt ghế đồng bộ inventory, chống trùng tọa độ",
+            "status": "passed"
+          },
+          {
+            "title": "FR01–FR23: bằng chứng bổ sung trên MySQL thật FR05 FR06: danh sách/chi tiết/lịch chiếu dùng đúng phim, rạp, ngày từ DB",
+            "status": "passed"
+          },
+          {
+            "title": "FR01–FR23: bằng chứng bổ sung trên MySQL thật FR09 FR10 FR11: giữ đúng 10 phút, tạo đơn/payment lặp không kéo dài hạn",
+            "status": "passed"
+          },
+          {
+            "title": "FR01–FR23: bằng chứng bổ sung trên MySQL thật FR12 FR13 FR20 FR22 FR23: xem lịch sử cũng đồng bộ hết hạn, audit chỉ một lần",
+            "status": "passed"
+          },
+          {
+            "title": "FR01–FR23: bằng chứng bổ sung trên MySQL thật FR13 FR18: giải phóng/đổi ghế đóng payment cũ, tiền đến sau chỉ hoàn",
+            "status": "passed"
+          },
+          {
+            "title": "FR01–FR23: bằng chứng bổ sung trên MySQL thật FR18: lỗi tạo đơn rollback toàn bộ chi tiết, giữ nguyên hold cho lần thử lại",
+            "status": "passed"
+          },
+          {
+            "title": "FR01–FR23: bằng chứng bổ sung trên MySQL thật FR17 FR21: chỉ chủ sở hữu/Admin xem vé; QR và dữ liệu khớp DB",
+            "status": "passed"
+          },
+          {
+            "title": "FR01–FR23: bằng chứng bổ sung trên MySQL thật FR18 FR19: MySQL từ chối INSERT vé sau xác nhận tiền -> rollback bán ghế/điểm, ghi hoàn tiền đúng một lần",
+            "status": "passed"
+          },
+          {
+            "title": "FR01–FR23: bằng chứng bổ sung trên MySQL thật FR19: cấu hình ký QR không hợp lệ không commit vé không thể sử dụng",
+            "status": "passed"
+          },
+          {
+            "title": "FR01–FR23: bằng chứng bổ sung trên MySQL thật FR15 FR18: thành công đến sau hủy mock cũng ghi nhận tiền và đối soát",
+            "status": "passed"
+          },
+          {
+            "title": "FR01–FR23: bằng chứng bổ sung trên MySQL thật FR22 FR23: timeline ghi sự kiện bền vững, không trả actor/metadata riêng tư",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "pricing.test.ts",
+        "tests": [
+          {
+            "title": "Giá và validation Tính phụ thu ghế bằng số nguyên VNĐ",
+            "status": "passed"
+          },
+          {
+            "title": "Giá và validation Giảm phần trăm có trần",
+            "status": "passed"
+          },
+          {
+            "title": "Giá và validation Không giảm vượt giá trị đơn",
+            "status": "passed"
+          },
+          {
+            "title": "Giá và validation Từ chối đơn dưới tối thiểu, mã tắt và hết hạn",
+            "status": "passed"
+          },
+          {
+            "title": "Giá và validation Từ chối ghế hoặc combo trùng lặp",
+            "status": "passed"
+          },
+          {
+            "title": "Giá và validation Đăng ký bắt buộc mật khẩu đủ dài",
+            "status": "passed"
+          },
+          {
+            "title": "Chữ ký QR được ký và chống sửa đổi",
+            "status": "passed"
+          },
+          {
+            "title": "Chữ ký VNPay kiểm tra checksum, merchant và số tiền",
+            "status": "passed"
+          },
+          {
+            "title": "Chữ ký MoMo từ chối chữ ký giả",
+            "status": "passed"
+          },
+          {
+            "title": "Cách ly thanh toán phát triển Production luôn vô hiệu hóa mock",
+            "status": "passed"
+          },
+          {
+            "title": "Giới hạn bcrypt theo byte Không nhận mật khẩu Unicode vượt 72 byte để tránh cắt ngầm",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "requirements.test.ts",
+        "tests": [
+          {
+            "title": "FR01–FR06: validation cấu hình và truy vấn FR01: phim không nhận thời lượng, độ tuổi hoặc trailer sai",
+            "status": "passed"
+          },
+          {
+            "title": "FR01–FR06: validation cấu hình và truy vấn FR02: giới hạn thời gian dọn phòng và bắt buộc rạp",
+            "status": "passed"
+          },
+          {
+            "title": "FR01–FR06: validation cấu hình và truy vấn FR03: suất chiếu từ chối ngày và giá không hợp lệ",
+            "status": "passed"
+          },
+          {
+            "title": "FR01–FR06: validation cấu hình và truy vấn FR04: tọa độ sơ đồ ghế phải hợp lệ",
+            "status": "passed"
+          },
+          {
+            "title": "FR01–FR06: validation cấu hình và truy vấn FR05 FR06: chặn phân trang và chuỗi tìm kiếm quá giới hạn",
+            "status": "passed"
+          },
+          {
+            "title": "FR07–FR13 FR16: lựa chọn và đồng hồ giữ ghế FR07 FR08 FR16: ghế AVAILABLE, owned=false có thể chọn=true",
+            "status": "passed"
+          },
+          {
+            "title": "FR07–FR13 FR16: lựa chọn và đồng hồ giữ ghế FR07 FR08 FR16: ghế HELD, owned=true có thể chọn=true",
+            "status": "passed"
+          },
+          {
+            "title": "FR07–FR13 FR16: lựa chọn và đồng hồ giữ ghế FR07 FR08 FR16: ghế HELD, owned=false có thể chọn=false",
+            "status": "passed"
+          },
+          {
+            "title": "FR07–FR13 FR16: lựa chọn và đồng hồ giữ ghế FR07 FR08 FR16: ghế BOOKED, owned=true có thể chọn=false",
+            "status": "passed"
+          },
+          {
+            "title": "FR07–FR13 FR16: lựa chọn và đồng hồ giữ ghế FR07 FR08 FR16: ghế DISABLED, owned=true có thể chọn=false",
+            "status": "passed"
+          },
+          {
+            "title": "FR07–FR13 FR16: lựa chọn và đồng hồ giữ ghế FR07 FR08 FR16: ghế UNKNOWN, owned=true có thể chọn=false",
+            "status": "passed"
+          },
+          {
+            "title": "FR07–FR13 FR16: lựa chọn và đồng hồ giữ ghế FR08 FR09: chỉ 1–8 ghế khác nhau",
+            "status": "passed"
+          },
+          {
+            "title": "FR07–FR13 FR16: lựa chọn và đồng hồ giữ ghế FR10: combo không thể âm hoặc lặp để làm sai số tiền server",
+            "status": "passed"
+          },
+          {
+            "title": "FR07–FR13 FR16: lựa chọn và đồng hồ giữ ghế FR09 FR11 FR12 FR13: countdown đúng 10 phút, về 0 ở hạn và không âm",
+            "status": "passed"
+          },
+          {
+            "title": "FR18 FR19 FR22 FR23: thông điệp đối soát Timeline hiển thị lỗi phát hành vé, không đưa metadata hoặc mã sự kiện lạ vào HTML",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "showtime-ai.test.ts",
+        "tests": [
+          {
+            "title": "AI schedule constraints uses Vietnam day across UTC midnight and integer server prices",
+            "status": "passed"
+          },
+          {
+            "title": "AI schedule constraints does not propose past or lead-time slots",
+            "status": "passed"
+          },
+          {
+            "title": "AI schedule constraints only plans recommended, released movies",
+            "status": "passed"
+          },
+          {
+            "title": "AI schedule constraints blocks occupied rooms including cleaning time on both sides",
+            "status": "passed"
+          },
+          {
+            "title": "AI schedule constraints prevents overlaps among newly proposed slots",
+            "status": "passed"
+          },
+          {
+            "title": "OpenAI structured analysis adapter uses Responses, strict schema, store false, aggregate data only",
+            "status": "passed"
+          },
+          {
+            "title": "OpenAI structured analysis adapter rejects invalid/refused/incomplete/out-of-scope analysis 0",
+            "status": "passed"
+          },
+          {
+            "title": "OpenAI structured analysis adapter rejects invalid/refused/incomplete/out-of-scope analysis 1",
+            "status": "passed"
+          },
+          {
+            "title": "OpenAI structured analysis adapter rejects invalid/refused/incomplete/out-of-scope analysis 2",
+            "status": "passed"
+          },
+          {
+            "title": "OpenAI structured analysis adapter rejects invalid/refused/incomplete/out-of-scope analysis 3",
+            "status": "passed"
+          },
+          {
+            "title": "OpenAI structured analysis adapter rejects invalid/refused/incomplete/out-of-scope analysis 4",
+            "status": "passed"
+          },
+          {
+            "title": "OpenAI structured analysis adapter rejects invalid/refused/incomplete/out-of-scope analysis 5",
+            "status": "passed"
+          },
+          {
+            "title": "OpenAI structured analysis adapter rejects rate limit without exposing provider response",
+            "status": "passed"
+          },
+          {
+            "title": "OpenAI structured analysis adapter fails closed without credentials",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "showtime-automation.test.ts",
+        "tests": [
+          {
+            "title": "MySQL AI proposal workflow enforces Admin permission at service boundary",
+            "status": "passed"
+          },
+          {
+            "title": "MySQL AI proposal workflow creates only proposals, blocks repeated generation and sends aggregate data",
+            "status": "passed"
+          },
+          {
+            "title": "MySQL AI proposal workflow approves once with seat inventory and repeat approval is idempotent",
+            "status": "passed"
+          },
+          {
+            "title": "MySQL AI proposal workflow rolls back the whole batch when a later item conflicts",
+            "status": "passed"
+          },
+          {
+            "title": "MySQL AI proposal workflow invalidates pending proposals after config changes",
+            "status": "passed"
+          },
+          {
+            "title": "MySQL AI proposal workflow rejects without publishing and retains review reason",
+            "status": "passed"
+          },
+          {
+            "title": "MySQL AI proposal workflow releases lease after AI failure, with no published shows",
+            "status": "passed"
+          },
+          {
+            "title": "scheduled generation queues proposals only, and waits 24 hours before another run",
+            "status": "passed"
+          },
+          {
+            "title": "a concurrent generator cannot acquire an existing AI lease",
+            "status": "passed"
+          },
+          {
+            "title": "configuration changes during AI analysis discard results and preserve the new schedule state",
+            "status": "passed"
+          },
+          {
+            "title": "pending reviews remain visible even with more than 100 newer history rows",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "vietqr.test.ts",
+        "tests": [
+          {
+            "title": "VietQR TLV và validation Giới hạn cả body chunked không có Content-Length và chặn ảnh giả mạo",
+            "status": "passed"
+          },
+          {
+            "title": "VietQR TLV và validation CRC16/CCITT-FALSE đúng vector chuẩn và payload VietQR công bố",
+            "status": "passed"
+          },
+          {
+            "title": "VietQR TLV và validation QR chứa BIN, số tài khoản, số tiền VNĐ và tham chiếu đơn; CRC bao gồm tag 6304",
+            "status": "passed"
+          },
+          {
+            "title": "VietQR TLV và validation Từ chối tiền thập phân, số âm, BIN/tài khoản/nội dung sai",
+            "status": "passed"
+          },
+          {
+            "title": "VietQR TLV và validation QR cố định phải có ảnh nội bộ; xác nhận phải khai báo đã đối chiếu sao kê",
+            "status": "passed"
+          }
+        ]
+      }
+    ]
+  },
+  "e2e": {
+    "startTime": "2026-12-17T14:26:13.771Z",
+    "duration": 488716.97000000003,
+    "expected": 15,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0,
+    "tests": [
+      {
+        "file": "cinestar.spec.ts",
+        "title": "Trang chủ desktop, tìm kiếm, lịch chiếu và mobile responsive",
+        "status": "expected",
+        "attempts": 1
+      },
+      {
+        "file": "cinestar.spec.ts",
+        "title": "Đăng ký, đăng nhập, RBAC, CSRF và IDOR",
+        "status": "expected",
+        "attempts": 1
+      },
+      {
+        "file": "cinestar.spec.ts",
+        "title": "Đặt ghế, combo, khuyến mãi, thanh toán và vé QR qua giao diện",
+        "status": "expected",
+        "attempts": 1
+      },
+      {
+        "file": "cinestar.spec.ts",
+        "title": "Admin dashboard, CRUD phim, phân trang và CSV",
+        "status": "expected",
+        "attempts": 1
+      },
+      {
+        "file": "cinestar.spec.ts",
+        "title": "Staff chỉ thấy rạp phân công, QR giả bị từ chối",
+        "status": "expected",
+        "attempts": 1
+      },
+      {
+        "file": "cinestar.spec.ts",
+        "title": "Website localhost:2006 và bố cục desktop/tablet/mobile",
+        "status": "expected",
+        "attempts": 1
+      },
+      {
+        "file": "requirements.spec.ts",
+        "title": "FR01 FR02 FR03 FR04 FR05 FR06 FR07: cấu hình phòng/ghế/suất bằng UI và truy vấn danh mục thật",
+        "status": "expected",
+        "attempts": 1
+      },
+      {
+        "file": "requirements.spec.ts",
+        "title": "FR08 FR09 FR10 FR11 FR12 FR13 FR15 FR16: hai khách tranh ghế, giải phóng, tiền muộn không chiếm ghế người mới",
+        "status": "expected",
+        "attempts": 1
+      },
+      {
+        "file": "requirements.spec.ts",
+        "title": "FR18 FR19 FR20 FR21 FR22 FR23: Admin VietQR đã xác nhận tiền nhưng INSERT vé lỗi, đối soát hoàn tiền và lịch sử UI",
+        "status": "expected",
+        "attempts": 1
+      },
+      {
+        "file": "requirements.spec.ts",
+        "title": "FR13 FR18 FR20: khách hủy đơn đã trả tiền qua UI, thu hồi vé/điểm và giữ lịch sử",
+        "status": "expected",
+        "attempts": 1
+      },
+      {
+        "file": "requirements.spec.ts",
+        "title": "EXT: QR hợp lệ check-in bằng UI đúng một lần, trạng thái USED lưu MySQL",
+        "status": "expected",
+        "attempts": 1
+      },
+      {
+        "file": "requirements.spec.ts",
+        "title": "EXT: CRUD rạp/người dùng/nhân viên/khuyến mãi/combo, quyền và doanh thu DB",
+        "status": "expected",
+        "attempts": 1
+      },
+      {
+        "file": "requirements.spec.ts",
+        "title": "FR20: lịch sử có nhiều trang, lọc trạng thái ở server và không mất đơn cũ",
+        "status": "expected",
+        "attempts": 1
+      },
+      {
+        "file": "showtime-ai.spec.ts",
+        "title": "Admin reviews AI fixture before publishing, rejects another group and mobile fits",
+        "status": "expected",
+        "attempts": 1
+      },
+      {
+        "file": "vietqr.spec.ts",
+        "title": "VietQR: cấu hình Admin, biên lai riêng tư, duyệt thủ công, QR tĩnh, thất bại và hết hạn",
+        "status": "expected",
+        "attempts": 1
+      }
+    ]
+  },
+  "mainDatabase": {
+    "tables": 45,
+    "migrations": [
+      "202611280001_init",
+      "202611300001_vietqr",
+      "202612170001_showtime_automation",
+      "202612170002_ai_showtime_proposals"
+    ],
+    "paidWithoutTicket": 0,
+    "bookedWithoutBooking": 0,
+    "futureActiveShows": 0,
+    "automationEnabled": false,
+    "proposals": 0
+  },
+  "liveOpenAiAcceptance": {
+    "status": "NOT_TESTED",
+    "reason": "OPENAI_API_KEY and OPENAI_SCHEDULE_MODEL were not configured on the machine; adapter tests mock provider responses, UI E2E uses synthetic proposals."
+  },
+  "limitations": [
+    "No real payment merchant acceptance",
+    "No native Windows acceptance",
+    "Node server must stay running for background proposal generation"
+  ]
+}

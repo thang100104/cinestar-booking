@@ -61,6 +61,13 @@ import {
   submitTransfer,
 } from '@/services/bank-transfer';
 import { receiptDirectory, storePaymentImage } from '@/lib/payment-images';
+import {
+  getShowtimeAutomation,
+  saveShowtimeAutomation,
+  generateShowtimeProposals,
+  approveShowtimeProposal,
+  rejectShowtimeProposal,
+} from '@/services/showtime-automation';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const ok = (data: unknown, status = 200) =>
@@ -540,6 +547,25 @@ async function handler(req: Request, ctx: { params: Promise<{ path: string[] }> 
     }
     if (segments[0] === 'admin') {
       assert(user.role === 'ADMIN', 'Bạn không có quyền quản trị.', 403);
+      if (p === 'admin/showtime-automation' && method === 'GET')
+        return ok(await getShowtimeAutomation(user.id));
+      if (p === 'admin/showtime-automation' && method === 'PATCH')
+        return ok(await saveShowtimeAutomation(user.id, await jsonBody(req)));
+      if (p === 'admin/showtime-automation/generate' && method === 'POST') {
+        await rateLimit(`ai-schedule:${user.id}`, 3, 3600000);
+        const data = z.object({ revision: z.number().int().min(0) }).parse(await jsonBody(req));
+        return ok(await generateShowtimeProposals(user.id, data.revision));
+      }
+      if (segments[1] === 'showtime-proposals' && segments.length === 4 && method === 'POST') {
+        if (segments[3] === 'approve')
+          return ok(await approveShowtimeProposal(user.id, segments[2]));
+        if (segments[3] === 'reject') {
+          const data = z
+            .object({ note: z.string().trim().min(5).max(500) })
+            .parse(await jsonBody(req));
+          return ok(await rejectShowtimeProposal(user.id, segments[2], data.note));
+        }
+      }
       if (p === 'admin/payment-settings' && method === 'GET')
         return ok(await db.paymentSettings.findUnique({ where: { id: 'bank_transfer' } }));
       if (p === 'admin/payment-settings' && method === 'PATCH')

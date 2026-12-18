@@ -40,6 +40,7 @@ export default defineConfig({
       NEXT_DIST_DIR: '.next-test',
       NODE_ENV: 'development',
       MOCK_PAYMENT_ENABLED: 'true',
+      SHOWTIME_WORKER_DISABLED: 'true',
       APP_URL: 'http://localhost:2007',
     },
   },

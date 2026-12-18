@@ -3463,3 +3463,20 @@ p {
     text-align: left;
   }
 }
+
+.ai-showtime-page {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ai-showtime-page .stage-actions {
+  flex-wrap: wrap;
+}
+.ai-showtime-page .stage-actions button {
+  max-width: 100%;
+  white-space: normal;
+  height: auto;
+  min-height: 40px;
+}
+.ai-showtime-page .bank-form-grid > label {
+  min-width: 0;
+}

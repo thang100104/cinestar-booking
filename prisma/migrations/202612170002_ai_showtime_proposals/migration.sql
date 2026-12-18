@@ -1,0 +1,21 @@
+CREATE TABLE `showtime_proposals` (
+  `id` VARCHAR(191) NOT NULL,
+  `automationId` VARCHAR(32) NOT NULL DEFAULT 'default',
+  `configRevision` INTEGER NOT NULL,
+  `status` VARCHAR(16) NOT NULL DEFAULT 'PENDING',
+  `day` VARCHAR(10) NOT NULL,
+  `items` JSON NOT NULL,
+  `analysis` TEXT NOT NULL,
+  `demand` JSON NOT NULL,
+  `model` VARCHAR(100) NOT NULL,
+  `createdBy` VARCHAR(191) NULL,
+  `reviewedBy` VARCHAR(191) NULL,
+  `reviewNote` VARCHAR(500) NULL,
+  `reviewedAt` DATETIME(3) NULL,
+  `approvedShowtimeIds` JSON NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` DATETIME(3) NOT NULL,
+  PRIMARY KEY (`id`),
+  INDEX `showtime_proposals_status_createdAt_idx` (`status`, `createdAt`),
+  CONSTRAINT `showtime_proposals_automationId_fkey` FOREIGN KEY (`automationId`) REFERENCES `showtime_automation` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

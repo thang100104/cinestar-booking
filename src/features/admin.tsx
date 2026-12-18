@@ -50,6 +50,7 @@ import { api, post } from '@/lib/client';
 import { dateTime, money } from '@/lib/utils';
 import type { Field } from '@/services/admin';
 import { PaymentSettings, BankTransferReviews } from './admin-bank';
+import { ShowtimeAiAdmin } from './admin-showtime-ai';
 type Meta = { key: string; label: string; fields: Field[]; readOnly: boolean };
 type Row = Record<string, any>;
 const icons: Record<string, typeof Film> = {
@@ -97,6 +98,13 @@ export function Admin({ module = 'dashboard' }: { module?: string }) {
             Tổng quan
           </Link>
           <p className="admin-nav-label">QUẢN LÝ HỆ THỐNG</p>
+          <Link
+            className={module === 'showtime-automation' ? 'active' : ''}
+            href="/admin/showtime-automation"
+          >
+            <Settings size={15} />
+            AI đề xuất lịch chiếu
+          </Link>
           <Link
             className={module === 'payment-settings' ? 'active' : ''}
             href="/admin/payment-settings"
@@ -160,6 +168,7 @@ export function Admin({ module = 'dashboard' }: { module?: string }) {
             }
           >
             <option value="dashboard">Tổng quan</option>
+            <option value="showtime-automation">AI đề xuất lịch chiếu</option>
             <option value="payment-settings">Cài đặt thanh toán</option>
             <option value="bank-transfers">Duyệt chuyển khoản</option>
             {meta.data?.map((m) => (
@@ -175,6 +184,8 @@ export function Admin({ module = 'dashboard' }: { module?: string }) {
           <Dashboard />
         ) : module === 'payment-settings' ? (
           <PaymentSettings />
+        ) : module === 'showtime-automation' ? (
+          <ShowtimeAiAdmin />
         ) : module === 'bank-transfers' ? (
           <BankTransferReviews />
         ) : current ? (
